@@ -1,5 +1,5 @@
 import { TALES } from '../data.js';
-import { env, ph, btn, esc, standard, PLAY } from '../fx.js';
+import { env, ph, btn, esc, standard, PLAY, mq } from '../fx.js';
 import { miniMap } from '../viz.js';
 import { footer, mountFooter, pageHero, mountZigs, holdLink, holdRing } from './common.js';
 import { playIntroAll } from './stories.js';
@@ -15,6 +15,7 @@ ${pageHero({ title: 'Tales', lead: 'Documentaries, series and podcasts. The stor
     <div class="col" data-speed=".06">${cols[0].map(card).join('')}</div>
     <div class="col" data-speed="-.04">${cols[1].map(card).join('')}</div>
   </div>
+  <div class="mq-gap">${mq(['Documentaries', 19, 'Series', 21, 'Podcasts', 17, 'Short films', 39, 'Live screenings', 9], {})}</div>
 </section>
 ${footer(null)}`;
   return { title: 'Tales', label: 'Tales', html, description: 'Lampblack documentaries, series and podcasts.', mount(root) { mountZigs(root); standard(root); return mountFooter(root); }, intro: playIntroAll };
@@ -33,7 +34,7 @@ export function tale({ slug }) {
     <p class="lead" data-split data-intro>${esc(t.dek)}</p>
     <div class="feature-meta"><div><span class="label">Format</span><b>${esc(t.format)}</b></div><div><span class="label">Runtime</span><b>${esc(t.runtime)}</b></div><div><span class="label">Year</span><b>${t.year}</b></div></div>
   </div>
-  <button class="play" data-cursor="Play" data-magnetic=".4" aria-label="Play trailer"><span class="play-ring"></span><span class="play-in">${PLAY}<span>Trailer</span></span></button>
+  <button class="play" data-cursor="Play" aria-label="Play trailer"><span class="play-ring"></span><span class="play-in">${PLAY}<span>Trailer</span></span></button>
 </section>
 
 <section class="sec t-paper" data-name="Episodes">
@@ -46,6 +47,7 @@ export function tale({ slug }) {
 <section class="sec t-ink strip" data-name="Stills">
   <div class="wrap"><div class="sec-head"><h2 class="h-l" data-split data-redact>Frames from <em>the edit</em></h2></div></div>
   <div class="strip-track">${t.stills.map((s) => `<figure>${ph(s, '16/9')}</figure>`).join('')}</div>
+  <div class="mq-gap">${mq(t.places.flatMap((p, k) => [p[2], t.stills[k % t.stills.length][3]]).concat(t.credits.map((c) => c[1])), { rev: true, label: 'Places and people in ' + t.title })}</div>
 </section>
 
 <section class="sec t-steel" data-name="Locations">

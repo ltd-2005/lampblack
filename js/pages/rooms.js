@@ -1,5 +1,5 @@
 import { ROOMS } from '../data.js';
-import { env, ph, btn, button, esc, standard } from '../fx.js';
+import { env, ph, btn, button, esc, standard, mq } from '../fx.js';
 import { footer, mountFooter, pageHero, mountZigs, formHandler, holdLink, holdRing } from './common.js';
 import { playIntroAll } from './stories.js';
 import { startPhoto } from '../photoload.js';
@@ -11,6 +11,9 @@ ${pageHero({ title: 'Rooms', lead: 'Inside the bonded warehouse on Harrowgate Qu
 <section class="rstack" data-name="The rooms">
   ${ROOMS.map((r) => `<a class="rcard" href="#/rooms/${r.slug}" data-cursor="Enter">${ph(r.ph, 'auto', '', 'data-par="8"')}<div class="scr"></div>
     <div class="wrap"><div><span class="label">${esc(r.kind)} · ${r.size}</span><h2 class="h-l">${esc(r.title)}</h2></div><p class="lead" style="max-width:32ch">${esc(r.dek)}</p></div><span class="veil"></span></a>`).join('')}
+</section>
+<section class="sec t-soot mq-sec" data-name="Hire">
+  ${mq(ROOMS.flatMap((r) => [r.title, r.gallery[0][3]]), { rev: true, label: 'Rooms for hire: ' + ROOMS.map((r) => r.title).join(', ') })}
 </section>
 ${footer(null)}`;
   return {
@@ -56,7 +59,7 @@ ${pageHero({ title: esc(r.title), lead: esc(r.dek), meta: [['Size', r.size], ['S
 </section>
 <section class="sec t-ink" data-name="Floor plan">
   <div class="wrap">
-    <div class="sec-head"><h2 class="h-m" data-split data-redact>Floor <em>plan</em></h2><p class="body" data-r="up">Hover an area to see what it is for. Drawn to scale, ${r.size}.</p></div>
+    <div class="sec-head"><h2 class="h-m" data-split data-redact>Floor <em>plan</em></h2><p class="body" data-r="up">Hover an area to see what it is for. **Drawn to scale**, ${r.size}.</p></div>
     <div class="plan"><svg viewBox="0 0 ${P.w} ${P.h}" role="img" aria-label="Floor plan of ${esc(r.title)}">
       ${P.zones.map(([x, y, w, h, n]) => `<rect class="zone" x="${x}" y="${y}" width="${w}" height="${h}"/>`).join('')}
       <path class="draw" d="${P.walls}" pathLength="1" style="stroke-width:4"/>
@@ -81,6 +84,7 @@ ${pageHero({ title: esc(r.title), lead: esc(r.dek), meta: [['Size', r.size], ['S
   <div class="wrap"><div class="sec-head"><h2 class="h-m" data-split data-redact>Look <em>around</em></h2></div>
   <div class="gal">${gallery.map((g, k) => `<button data-k="${k}" data-r="shard" data-delay="${k * .1}" data-cursor="View" aria-label="Open photo: ${esc(g[0])}">${ph(g, k % 2 ? '4/5' : '3/2')}</button>`).join('')}</div></div>
   <div class="lightbox" hidden role="dialog" aria-modal="true" aria-label="Photo viewer"><div class="lb-stage"></div><button class="lb-close">Close</button><div class="lb-nav"><button class="sq" data-d="-1" aria-label="Previous photo"><svg viewBox="0 0 20 14" style="transform:scaleX(-1)"><path d="M0 7h17M11 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button><button class="sq" data-d="1" aria-label="Next photo"><svg viewBox="0 0 20 14"><path d="M0 7h17M11 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button></div></div>
+  <div class="mq-gap">${mq([r.kind, r.ph[3], r.size, r.gallery[0][3], `${r.seats} seats`, r.gallery[1][3], r.title, r.before[3]], { label: `${r.title}: ${r.kind}, ${r.size}, ${r.seats} seats` })}</div>
 </section>
 <section class="sec t-mark" data-name="Book">
   <div class="wrap tip-grid">

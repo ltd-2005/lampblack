@@ -1,5 +1,5 @@
 import { STORIES } from '../data.js';
-import { env, ph, btn, esc, fmtDate, standard, odometer, ARROW } from '../fx.js';
+import { env, ph, btn, esc, fmtDate, standard, odometer, ARROW, mq } from '../fx.js';
 import { barChart } from '../viz.js';
 import { footer, mountFooter, pageHero, mountZigs, holdLink, holdRing } from './common.js';
 import { P } from '../photos.js';
@@ -23,6 +23,7 @@ ${pageHero({ title: 'Stories', lead: 'Every investigation we have published, wit
         <div class="card-meta label"><span>${esc(s.beat)}</span><span>${fmtDate(s.date)}</span><span>${s.read}</span></div><p>${esc(s.dek)}</p></a>`).join('')}
     </div>
   </div>
+  <div class="mq-gap">${mq(STORIES.flatMap((s) => [s.title, s.ph[3]]), { rev: true, label: 'Investigations: ' + STORIES.map((s) => s.title).join(', ') })}</div>
 </section>
 ${footer(null)}`;
   return {
@@ -75,7 +76,7 @@ export function story({ slug }) {
       <a class="link" href="#/stories/${s.slug}">Read the data notes</a>
     </aside>
     <div class="art-text">
-      ${s.body.map((p, k) => `<p data-r="up">${k === 1 ? esc(p).replace(/^([^.]+\.)/, '<span class="mark-hl">$1</span>') : esc(p)}</p>`).join('')}
+      ${s.body.map((p, k) => `<p data-r="up">${esc(p)}</p>`).join('')}
     </div>
   </div>
 </section>
@@ -86,7 +87,7 @@ export function story({ slug }) {
 
 <section class="sec t-steel" data-name="The numbers">
   <div class="wrap">
-    <div class="sec-head"><h2 class="h-m" data-split data-redact>The <em>numbers</em></h2><p class="body" data-r="up">Figures from our own analysis. The full dataset is in the source pack.</p></div>
+    <div class="sec-head"><h2 class="h-m" data-split data-redact>The <em>numbers</em></h2><p class="body" data-r="up">Figures from our own analysis. {{The full dataset is in the source pack.}}</p></div>
     <div class="chart" id="st-chart" data-title="${esc(s.chart.title)}" data-r="fade"><h3>${esc(s.chart.title)}</h3></div>
   </div>
 </section>
@@ -105,6 +106,7 @@ export function story({ slug }) {
     <div class="sec-head"><h2 class="h-m" data-split data-redact>How it <em>unfolded</em></h2></div>
     <ol class="tline"><span class="tl-fill"></span>${s.timeline.map(([d, t]) => `<li data-r="up" data-stagger><b>${d}</b><span class="mute">${esc(t)}</span></li>`).join('')}</ol>
   </div>
+  <div class="mq-gap">${mq(STORIES.filter((o) => o !== s).flatMap((o) => [o.title, o.ph[3]]), { label: 'More investigations' })}</div>
 </section>
 
 <a class="next" href="#/stories/${next.slug}" aria-label="Next story: ${esc(next.title)}. Press and hold, or press Enter." data-cursor="Hold">
