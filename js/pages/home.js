@@ -36,7 +36,7 @@ export default function home() {
 
 <section class="reel sec t-ink" data-name="Documents first" aria-label="Our method">
   <div class="reel-stage">
-    <div class="reel-frame">${ph(P(24), 'auto')}<div class="reel-scrim"></div></div>
+    <div class="reel-frame">${ph(P(3), 'auto')}<div class="reel-scrim"></div></div>
     <div class="reel-word l" aria-hidden="true">Documents</div>
     <div class="reel-word r" aria-hidden="true">First</div>
     <p class="reel-cap lead">Every story we publish links to the records behind it. 41,000 pages so far, free to read.</p>
@@ -47,7 +47,7 @@ export default function home() {
 <section class="carried sec t-paper" data-name="Who we are" data-wipe="diag">
   <div class="wrap">
     <div class="carried-grid">
-      <div class="scrub">61 people in an old bonded warehouse on Bristol's quay <span class="pill">${ph(P(28), 'auto')}</span> We take no advertising and answer to 18,400 members <span class="pill">${ph(P(31), 'auto')}</span> Our reporting has been carried by these outlets since 2009.</div>
+      <div class="scrub">61 people in an old bonded warehouse on Bristol's quay <span class="pill">${ph(P(23), 'auto')}</span> We take no advertising and answer to 18,400 members <span class="pill">${ph(P(22), 'auto')}</span> Our reporting has been carried by these outlets since 2009.</div>
       <div class="carried-side body" data-r="up"><p>Members pay from £5 a month. Foundations cover a quarter of the costs and never see a story before it runs.</p><a class="link" href="#/about">How we are funded</a></div>
     </div>
   </div>
@@ -221,7 +221,7 @@ export default function home() {
       <h2 class="h-l" data-split data-redact>The <em>Dispatch</em>,<br>every Wednesday</h2>
       <form class="sub-form" novalidate data-r="up"><label class="sr-only" for="sub-email">Email address</label><input id="sub-email" type="email" placeholder="Your email address" required><button type="submit" data-cursor="Join">Subscribe</button></form>
     </div>
-    <div class="issues">${DISPATCH.map(([n, t, d], i) => `<a class="issue" href="#/stories" data-r="shard" data-delay="${i * .15}">${ph(P([40, 35, 13][i]), '16/10')}<h3 class="h-s">${t}</h3><span class="label mute">${n} · ${d}</span></a>`).join('')}</div>
+    <div class="issues">${DISPATCH.map(([n, t, d], i) => `<a class="issue" href="#/stories" data-r="shard" data-delay="${i * .15}">${ph(P([7, 38, 35][i]), '16/10')}<h3 class="h-s">${t}</h3><span class="label mute">${n} · ${d}</span></a>`).join('')}</div>
   </div>
 </section>
 
