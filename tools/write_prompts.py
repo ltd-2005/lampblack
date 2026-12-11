@@ -255,7 +255,30 @@ P = [
   "COLOUR: from about #5c5750 at the top to #1a1917 at the bottom: grey steel, warm lamp, assorted muted mugs.", True),
 ]
 
-assert [p[0] for p in P] == list(range(1, 41)) and len(P) == 40
+assert sorted(p[0] for p in P) == list(range(1, 41))
+
+# Photos are numbered in generation order, grouped by place: the reference shot of each place first,
+# then its 2014 twin where it has one, then the other shots of that place, then the stand-alone photos.
+ORDER = [16, 20, 24, 15, 10, 39, 40, 17, 21, 25, 18, 22, 14, 26, 19, 23, 27, 7, 11, 32, 33, 31, 28, 29, 9, 37,
+         1, 2, 3, 4, 5, 6, 8, 12, 13, 30, 34, 35, 36, 38]
+M = {old: i + 1 for i, old in enumerate(ORDER)}
+GROUPS = [  # name, first, last, note
+    ("The Long Room", 1, 7, "Inside the newsroom floor of the Bristol warehouse."),
+    ("Studio North", 8, 10, "The blacked-out film studio in the same warehouse."),
+    ("The Vault", 11, 14, "The vaulted brick cellar archive under the warehouse."),
+    ("The Listening Room", 15, 17, "The small audio room in the same warehouse."),
+    ("Newlyn, Cornwall", 18, 22, "The fishing town in the film The Salt Ledger."),
+    ("The warehouse outside", 23, 24, "Lampblack's building on Harrowgate Quay, seen from outside."),
+    ("Watchet, Somerset", 25, 26, "The seafront newspaper office in the film Paper Coast."),
+    ("Stand-alone photos", 27, 40, "Each of these is its own scene, so they can be made in any order."),
+]
+def grp(n): return next(g for g in GROUPS if g[1] <= n <= g[2])
+def ren(t): return re.sub(r"photo (\d+)", lambda m: f"photo {M[int(m.group(1))]}", t)
+P = sorted([(M[p[0]], ren(p[1]), ren(p[2]), p[3], p[4], ren(p[5]), ren(p[6]), p[7], p[8], p[9]) for p in P])
+P = [(p[0], p[1], p[2], ("" if grp(p[0])[0] == "Stand-alone photos" else
+      (f"Group: {grp(p[0])[0]}, photos {grp(p[0])[1]} to {grp(p[0])[2]}. " +
+       ("This is the group's reference shot: make it first." if p[0] == grp(p[0])[1] else f"Use photo {grp(p[0])[1]} as a reference image."))),
+      *p[4:]) for p in P]
 PEOPLE_N = [p[0] for p in P if p[4]]
 
 def prompt(p):
@@ -275,9 +298,9 @@ People appear in {len(PEOPLE_N)} of the 40 photos (numbers {', '.join(map(str, P
 
 ## File names
 
-Every file is named with its prompt number first, then a short name taken from its caption: photo 7 is `7-fishing-boats-in-a-cornish-harbour.jpg`. Numbers run 1 to 40 with no gaps, in the same order as this file, so you can tick them off as you go. The full list is in the table below and in `js/photos.js`.
+Every file is named with its prompt number first, then a short name taken from its caption: photo 18 is `18-fishing-boats-in-a-cornish-harbour.jpg`. Numbers run 1 to 40 with no gaps, in the same order as this file, and photos of the same place sit together in the order you should make them, so you can tick them off as you go. The full list is in the table below and in `js/photos.js`.
 
-You don't have to rename anything by hand. Save each generated picture with its number at the front (for example `7.png` or `07-final.webp`) in any folder and run:
+You don't have to rename anything by hand. Save each generated picture with its number at the front (for example `18.png` or `018-final.webp`) in any folder and run:
 
 ```
 python3 tools/prep_photos.py path/to/that/folder
@@ -287,8 +310,9 @@ The script reads the leading number (or, failing that, the short name), trims an
 
 ## How to get a consistent set
 
-- Make these first, then use each one as a reference image for its group: **16** (the Long Room), **17** (Studio North), **18** (the Vault), **19** (the Listening Room), **7** (Newlyn harbour), **28** (the warehouse outside). Text alone will not keep a room the same from shot to shot; a reference image will.
-- Before-and-after twins must line up exactly, because the site wipes one over the other: generate **20** from **16**, **21** from **17**, **22** from **18** and **23** from **19**, with the same camera position and framing.
+- The photos are grouped by place, and each group starts with its reference shot: **1** (the Long Room), **8** (Studio North), **11** (the Vault), **15** (the Listening Room), **18** (Newlyn), **23** (the warehouse outside) and **25** (Watchet). Make the reference shot first, then use it as a reference image for the rest of its group. Text alone will not keep a room the same from shot to shot; a reference image will.
+- Each room's 2014 twin comes straight after its reference shot and must line up with it exactly, because the site wipes one over the other: generate **2** from **1**, **9** from **8**, **12** from **11** and **16** from **15**, with the same camera position and framing.
+- Photos 27 to 40 stand alone and can be made in any order.
 - Use a new seed for every other image.
 - Generate at the largest size your tool offers (ideally 2x the 3:2 output) and let the script downscale.
 - Midjourney: add `--ar 3:2 --style raw --q 2 --no text, letters, logo, watermark, border, frame`. Other tools: set the aspect ratio to 3:2 in the settings and put the Avoid line in the negative prompt box if there is one.
@@ -305,7 +329,7 @@ Every photo is generated at 3:2 and the site cuts it to fit each slot. Pictures 
 | Hover previews | 4:3 | middle 72% of the width |
 | Service pictures, newsletter cards, photo viewer | 16:10 | about 80% of the width, three quarters of the height |
 | Film strips, before-and-after slider | 16:9 | about 80% of the width, two thirds of the height |
-| Inline headline pills (28, 30, 31) | about 2:1, 60 px wide | middle 80% of the width, middle 58% of the height |
+| Inline headline pills (22, 23, 36) | about 2:1, 60 px wide | middle 80% of the width, middle 58% of the height |
 
 That is why every prompt asks for the subject to sit inside the middle half of the frame, a little off centre, and why the headers keep their bottom quarter free for the headline.
 
@@ -321,18 +345,20 @@ Every prompt already contains this paragraph word for word:
 
 > {STYLE.replace('STYLE: ', '')}
 
-The colours follow the site: soot black, newsprint grey, harbour slate and steel blue, with the highlighter yellow (#e2c84b) appearing only where it is real, such as the highlighter in 10 and 12.
+The colours follow the site: soot black, newsprint grey, harbour slate and steel blue, with the highlighter yellow (#e2c84b) appearing only where it is real, such as the highlighter in 5 and 34.
 
 ## All 40 at a glance
 
-| # | File | Used on | People |
-|---|---|---|---|""")
+| # | Group | File | Used on | People |
+|---|---|---|---|---|""")
 for p in P:
     slug, label, a, b = PH[p[0]]
-    md.append(f"| {p[0]} | `{p[0]}-{slug}.jpg` | {p[1]} | {'Yes' if p[4] else 'No'} |")
+    md.append(f"| {p[0]} | {grp(p[0])[0]} | `{p[0]}-{slug}.jpg` | {p[1]} | {'Yes' if p[4] else 'No'} |")
 md.append("")
 md.append("## The prompts")
 for p in P:
+    g = grp(p[0])
+    if p[0] == g[1]: md.append(f"\n## {g[0]} (photos {g[1]} to {g[2]})\n\n{g[3]}")
     slug, label, a, b = PH[p[0]]
     md.append(f"\n### {p[0]}. {label}\n")
     md.append(f"File: `img/{p[0]}-{slug}.jpg`. Used on: {p[1]} Generate at 3:2.")

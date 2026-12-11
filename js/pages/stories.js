@@ -95,7 +95,7 @@ export function story({ slug }) {
   <div class="wrap"><div class="sec-head"><h2 class="h-m" data-split data-redact>The <em>evidence</em> board</h2><p class="body" data-r="up">Drag the board to look around. Every item here is in the source pack.</p></div></div>
   <div class="evidence" data-cursor="Drag" aria-label="Evidence board, draggable">
     <div class="ev-board">
-      ${[[12, 'Interview transcript, highlighted'], [5, 'Harbour Board file room'], [1, 'Dredger off Avonmouth, March 2024'], [35, 'Case files on a kitchen table'], [14, 'Board minutes in storage'], [26, 'Negatives from the dock photographer'], [13, 'Contract values, sorted'], [10, 'Proofs before the legal read']].map(([n, cap], k) => `<figure class="ev-item" style="left:${8 + (k % 4) * 23 + (k > 3 ? 6 : 0)}%;top:${10 + Math.floor(k / 4) * 42 + (k % 2) * 8}%;rotate:${(k % 3 - 1) * 3}deg">${ph(P(n), '4/5')}<figcaption>Exhibit ${String.fromCharCode(65 + k)}: ${cap}</figcaption></figure>`).join('')}
+      ${[[34, 'Interview transcript, highlighted'], [31, 'Harbour Board file room'], [27, 'Dredger off Avonmouth, March 2024'], [38, 'Case files on a kitchen table'], [13, 'Board minutes in storage'], [14, 'Negatives from the dock photographer'], [35, 'Contract values, sorted'], [5, 'Proofs before the legal read']].map(([n, cap], k) => `<figure class="ev-item" style="left:${8 + (k % 4) * 23 + (k > 3 ? 6 : 0)}%;top:${10 + Math.floor(k / 4) * 42 + (k % 2) * 8}%;rotate:${(k % 3 - 1) * 3}deg">${ph(P(n), '4/5')}<figcaption>Exhibit ${String.fromCharCode(65 + k)}: ${cap}</figcaption></figure>`).join('')}
     </div>
   </div>
 </section>

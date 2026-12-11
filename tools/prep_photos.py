@@ -3,7 +3,7 @@
 Usage:  python3 tools/prep_photos.py <folder of generated images>
 
 Each input file is matched to a photo in js/photos.js by its leading number
-("7.png", "7-anything.webp", "07_final.jpg") or, failing that, by its slug
+("18.png", "18-anything.webp", "018_final.jpg") or, failing that, by its slug
 ("fishing-boats-in-a-cornish-harbour.png"). Numbered and plain names both work.
 For each match it trims a plain border if the generator added one, scales the
 long edge to 2400 px and saves img/<number>-<slug>.jpg at quality 82.

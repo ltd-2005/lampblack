@@ -32,9 +32,9 @@ Any static server works, for example `python3 -m http.server 8080` in this folde
 
 The site uses exactly 40 photos, listed in `js/photos.js` and described one by one in `docs/image-prompts.md`, which holds a ready-to-paste generation prompt for each. Every slot on every page points at one of these 40 files, so a shot used in several places only needs making once.
 
-Each file is named with its number first: `img/7-fishing-boats-in-a-cornish-harbour.jpg`. The numbers follow the order of the prompts file, 1 to 40 with no gaps. Until a file exists its slot shows a tinted block with the caption, so photos can be added a few at a time.
+Each file is named with its number first: `img/18-fishing-boats-in-a-cornish-harbour.jpg`. The numbers follow the order of the prompts file, 1 to 40 with no gaps, and photos of the same place are numbered together (the Long Room is 1 to 7, Studio North 8 to 10, the Vault 11 to 14, the Listening Room 15 to 17, Newlyn 18 to 22, the warehouse outside 23 and 24, Watchet 25 and 26; 27 to 40 stand alone). Until a file exists its slot shows a tinted block with the caption, so photos can be added a few at a time.
 
-To add photos, save the generated pictures with their number at the front (`7.png`, `07-final.webp`) in any folder and run:
+To add photos, save the generated pictures with their number at the front (`18.png`, `018-final.webp`) in any folder and run:
 
 ```
 pip install pillow

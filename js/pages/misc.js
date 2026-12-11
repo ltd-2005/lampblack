@@ -13,7 +13,7 @@ export function about() {
 ${pageHero({ title: 'Owned by<br>its <em>readers</em>', lead: 'Lampblack started in 2009 with two reporters and a laptop. It now has 61 staff, ten desks and no owner except its members.', meta: [['Members', '18,400'], ['Staff', '61']], name: 'About' })}
 <section class="sec t-paper" data-name="Why">
   <div class="wrap carried-grid">
-    <div class="scrub">Lampblack is the soot that old printers mixed into ink <span class="pill">${ph(P(30), 'auto')}</span> We named the newsroom after it because the job is the same: make the marks that stay on the page, and make them hard to rub out.</div>
+    <div class="scrub">Lampblack is the soot that old printers mixed into ink <span class="pill">${ph(P(36), 'auto')}</span> We named the newsroom after it because the job is the same: make the marks that stay on the page, and make them hard to rub out.</div>
   </div>
 </section>
 <section class="years t-ink" data-name="History">
@@ -113,7 +113,7 @@ ${pageHero({ title: 'Get in <em>touch</em>', lead: 'For tips, use the secure for
       <div data-r="up"><span class="label mute">Tips</span><a class="big link" href="#/contact">${SITE.tips}</a></div>
       <div data-r="up"><span class="label mute">Phone</span><span class="big">${SITE.phone}</span></div>
       <div data-r="up"><span class="label mute">Visit</span><span class="lead">${SITE.address.join('<br>')}</span></div>
-      <div data-r="clipUp" data-par="6">${ph(P(29), '3/2')}</div>
+      <div data-r="clipUp" data-par="6">${ph(P(24), '3/2')}</div>
     </div>
   </div>
 </section>
