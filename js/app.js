@@ -1,5 +1,8 @@
 // Boot: loader, smooth scroll, router, menu, cursor, clock.
 import { primePhotos } from './photoload.js';
+import { bakeTextures } from './texture.js';
+import { screens } from './screen.js';
+import { kinetic } from './kinetic.js';
 import { env, zig, lineField, ARROW, ph, esc, rich, plain, emphasis, mountMarquees } from './fx.js';
 import { NAV, SITE } from './data.js';
 import { routes } from './pages/index.js';
@@ -56,6 +59,8 @@ document.addEventListener('dragstart', (e) => { if (e.target.closest && e.target
   th.addEventListener('pointerup', end); th.addEventListener('pointercancel', end);
   sb.addEventListener('pointerdown', (e) => { if (e.target !== sb || (lenis && lenis.isStopped)) return; const { h, max, room } = geo(); scroller.to(Math.min(max, Math.max(0, (e.clientY - h / 2) / room * max))); });
 })();
+
+bakeTextures();
 
 // ---------- Grain (baked once) ----------
 (() => {
@@ -159,10 +164,14 @@ const setSpy = (name) => {
   gsap.timeline().to(railSec, { yPercent: -110, duration: .3, ease: 'power2.in' }).add(() => (railSec.textContent = name)).fromTo(railSec, { yPercent: 110 }, { yPercent: 0, duration: .5, ease: 'expo.out' });
 };
 const isRow = () => innerWidth < 1024;
+// page height is cached (ResizeObserver), so this per-frame update never forces a layout
+let railMax = 1, railLast = '';
+new ResizeObserver(() => { railMax = document.documentElement.scrollHeight - innerHeight; }).observe(document.body);
+addEventListener('resize', () => { railMax = document.documentElement.scrollHeight - innerHeight; });
 gsap.ticker.add(() => {
-  const max = document.documentElement.scrollHeight - innerHeight;
-  const p = max > 0 ? scrollY / max : 0;
-  railBar.style.transform = isRow() ? `scaleX(${p})` : `scaleY(${p})`;
+  const p = railMax > 0 ? Math.min(1, scrollY / railMax) : 0;
+  const v = (isRow() ? 'scaleX(' : 'scaleY(') + p.toFixed(4) + ')';
+  if (v !== railLast) { railBar.style.transform = v; railLast = v; }
 });
 
 // ---------- Loader: four seconds on every load ----------
@@ -251,7 +260,7 @@ function mount(hash) {
   app.innerHTML = rich(page.html);
   scroller.top();
   spyName = ''; setSpy(page.label || 'Lampblack');
-  ctx = gsap.context(() => { const c = page.mount && page.mount(app); if (typeof c === 'function') cleanup = c; mqOff = mountMarquees(app); }, app);
+  ctx = gsap.context(() => { const c = page.mount && page.mount(app); if (typeof c === 'function') cleanup = c; const offs = [mountMarquees(app), screens(app), kinetic(app)]; mqOff = () => offs.forEach((f) => f()); }, app);
   // section spy
   app.querySelectorAll('[data-name]').forEach((s) => ScrollTrigger.create({ trigger: s, start: 'top 50%', end: 'bottom 50%', onToggle: (st) => st.isActive && setSpy(s.dataset.name) }));
   ScrollTrigger.refresh();

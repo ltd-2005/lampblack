@@ -2,53 +2,130 @@ import { SITE, NAV } from '../data.js';
 import { env, btn, ARROW, zig, lineField, esc } from '../fx.js';
 const { gsap, ScrollTrigger } = window;
 
-export function footer(wipe = 'tear') {
+// Footer: it waits underneath the page. As the last section lifts away, a set of blinds opens over it
+// and LAMPBLACK rises in letters cut out of a moving photo of the warehouse at dusk, lit by a lamp that
+// follows the pointer. The contact details sit on a pinned index card. Phones and short screens get it in
+// normal flow.
+const BLINDS = 11;
+// absolute URL: a url() inside a custom property resolves against the stylesheet that uses it, not the page
+const FOOT_IMG = new URL('img/23-brick-warehouse-on-the-quay-at-dusk-1440', location.href.split('#')[0]).href;
+export function footer() {
   return `
-<footer class="foot t-ink" data-name="Contact" ${wipe ? `data-wipe="${wipe}"` : ''}>
+<div class="foot-host">
+<div class="foot-space" aria-hidden="true"></div>
+<footer class="foot t-ink" data-name="Contact">
   <canvas class="foot-lines" aria-hidden="true"></canvas>
   <div class="foot-inner wrap">
-    <div class="foot-cta">
-      <h2 class="h-l" data-split data-redact>Know something<br>we <em>should</em>?</h2>
-      ${btn('#/contact', 'Send us a tip')}
+    <div class="foot-top">
+      <h2 class="h-l foot-q"><span class="fq"><span>Know something</span></span><span class="fq fq2"><span>we <em>should</em>?</span></span></h2>
+      <div class="foot-act">
+        <p class="foot-note">Tips go to two editors, never to an inbox nobody reads. {{You do not have to give your name.}}</p>
+        ${btn('#/contact', 'Send us a tip')}
+      </div>
+      <div class="foot-card t-paper" data-depth="7">
+        <span class="tape" aria-hidden="true"></span>
+        <div class="fc-row"><span class="label">Desk</span><div><a class="link" href="#/contact">${SITE.email}</a><span>${SITE.phone}</span><span class="fc-small">Open 6 am - 2 am, every day</span></div></div>
+        <div class="fc-row"><span class="label">Visit</span><div>${SITE.address.slice(0, 2).map((l) => `<span>${l}</span>`).join('')}</div></div>
+        <div class="fc-row"><span class="label">Explore</span><div class="fc-links">${NAV.slice(0, 6).map((n) => `<a class="link" href="${n.href}">${n.label}</a>`).join('')}</div></div>
+        <div class="fc-row"><span class="label">Follow</span><div class="fc-links">${SITE.socials.map((x) => `<a class="link" href="#/contact">${x}</a>`).join('')}</div></div>
+      </div>
     </div>
-    <div class="foot-cols">
-      <div><span class="label">Address</span>${SITE.address.map((l) => `<span>${l}</span>`).join('')}</div>
-      <div><span class="label">Explore</span>${NAV.slice(0, 5).map((n) => `<a class="link" href="${n.href}">${n.label}</a>`).join('')}</div>
-      <div><span class="label">Follow</span>${SITE.socials.map((s) => `<a class="link" href="#/contact">${s}</a>`).join('')}</div>
-      <div><span class="label">Desk</span><a class="link" href="#/contact">${SITE.email}</a><span>${SITE.phone}</span><span class="mute" style="font-size:16px;font-family:var(--ft);text-transform:none;font-weight:500;margin-top:10px">Open 6 am - 2 am, every day</span></div>
-    </div>
-    <div class="foot-word" aria-hidden="true">${[...'LAMPBLACK'].map((c) => `<span>${c}</span>`).join('')}</div>
+    <div class="foot-word" role="img" aria-label="Lampblack" style="--fimg:url(${FOOT_IMG}.webp);--fimg2:image-set(url(${FOOT_IMG}.avif) type('image/avif'),url(${FOOT_IMG}.webp) type('image/webp'))">${[...'LAMPBLACK'].map((c) => `<span aria-hidden="true">${c}</span>`).join('')}</div>
     <div class="foot-legal"><span>© 2009-2026 Lampblack News Ltd. Registered in England, no. 06981204.</span><span>Members own this newsroom. No advertising, no owner.</span><a class="link" href="#/about">Corrections policy</a></div>
   </div>
-</footer>`;
+  <div class="foot-blinds" aria-hidden="true">${'<i></i>'.repeat(BLINDS)}</div>
+</footer>
+</div>`;
 }
 
 export function mountFooter(root) {
-  const f = root.querySelector('.foot');
-  if (!f) return;
-  const word = f.querySelector('.foot-word');
+  const host = root.querySelector('.foot-host');
+  if (!host || host._on) return;
+  host._on = true;
+  const f = host.querySelector('.foot'), space = host.querySelector('.foot-space');
+  const word = f.querySelector('.foot-word'), letters = [...word.children];
+  const slats = [...f.querySelectorAll('.foot-blinds i')];
+  const lines = [...f.querySelectorAll('.fq > span')], card = f.querySelector('.foot-card'), act = f.querySelector('.foot-act');
+  let W = 1, H = 1; // wordmark size, measured in fit() so the per-frame drift never reads layout
+  // fit the wordmark to the column, then tell each letter where it sits so the photo runs on across letters
   const fit = () => {
     word.style.fontSize = '100px';
-    const cs = getComputedStyle(word.parentElement); const w = word.scrollWidth, target = word.parentElement.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-    word.style.fontSize = (100 * target * .995 / w) + 'px';
+    const cs = getComputedStyle(word.parentElement), target = word.parentElement.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    word.style.fontSize = (100 * target * .995 / word.scrollWidth) + 'px';
+    W = word.offsetWidth; H = word.offsetHeight;
+    word.style.setProperty('--bw', Math.round(W * 1.3) + 'px'); word.style.setProperty('--bh', Math.round(W * 1.3 / 1.5) + 'px');
+    word.style.setProperty('--wh', H + 'px');
+    letters.forEach((l) => l.style.setProperty('--lx', -l.offsetLeft + 'px'));
   };
-  fit();
-  const ro = new ResizeObserver(() => { fit(); }); ro.observe(f);
-  const stop = lineField(f.querySelector('.foot-lines'), { color: 'rgba(227,225,217,.13)', gap: 26, amp: 12, seg: 64, push: 70 });
-  if (!env.reduced) {
-    gsap.from(word.children, { yPercent: 105, rotate: 6, duration: 1.2, ease: 'expo.out', stagger: .045, scrollTrigger: { trigger: word, start: 'top 98%', once: true } });
+  // fixed-underneath reveal on wide screens with room for the whole footer; normal flow everywhere else
+  const decide = () => {
+    const flow = env.reduced || innerWidth < 1024 || innerHeight < 680 || f.querySelector('.foot-inner').offsetHeight > innerHeight - 30;
+    host.classList.toggle('inflow', flow);
+  };
+  fit(); decide();
+  const ro = new ResizeObserver(() => { fit(); decide(); ScrollTrigger.refresh(); }); ro.observe(f);
+
+  let live = false, t0 = 0, px = .5, py = .5, lx = .5, ly = .5, last = '';
+  // the line field only draws while the footer can be seen (a fixed footer always counts as on screen)
+  const stopLines = lineField(f.querySelector('.foot-lines'), { color: 'rgba(227,225,217,.11)', gap: 26, amp: 12, seg: 64, push: 70, gate: () => live || env.reduced });
+
+  // moving photo inside the letters: a slow drift across the warehouse plus a lamp that follows the pointer
+  const onMove = (e) => { const r = word.getBoundingClientRect(); px = (e.clientX - r.left) / r.width; py = (e.clientY - r.top) / r.height; };
+  f.addEventListener('pointermove', onMove, { passive: true });
+  const drift = (t) => {
+    if (!live) return;
+    const T = (t - t0);
+    const bw = W * 1.3, bh = bw / 1.5;
+    const k = .06; lx += (px - lx) * k; ly += (py - ly) * k;
+    const sx = -(bw - W) * (.5 + .5 * Math.sin(T / 9)) - (lx - .5) * 40;
+    const sy = -(bh - H) * (.55 + .25 * Math.sin(T / 13 + 1)) - (ly - .5) * 24;
+    const v = `${sx.toFixed(1)}|${sy.toFixed(1)}|${(lx * 100).toFixed(1)}|${(ly * 100).toFixed(1)}`;
+    if (v === last) return; last = v;
+    word.style.setProperty('--fx', sx.toFixed(1) + 'px'); word.style.setProperty('--fy', sy.toFixed(1) + 'px');
+    word.style.setProperty('--lmx', (lx * W).toFixed(0) + 'px'); word.style.setProperty('--lmy', (ly * H).toFixed(0) + 'px');
+  };
+  if (!env.reduced) gsap.ticker.add(drift);
+
+  const sts = [];
+  if (env.reduced) {
+    gsap.set(slats, { scaleY: 0 });
+  } else {
+    gsap.set(lines, { yPercent: 110 }); gsap.set(letters, { yPercent: 105, rotate: 5 }); gsap.set([act, card], { autoAlpha: 0, y: 40 });
+    let shown = false;
+    const show = () => {
+      if (shown) return; shown = true;
+      gsap.to(lines, { yPercent: 0, duration: 1.1, ease: 'expo.out', stagger: .1 });
+      gsap.to([act, card], { autoAlpha: 1, y: 0, duration: 1, ease: 'expo.out', stagger: .12, delay: .2 });
+      gsap.to(letters, { yPercent: 0, rotate: 0, duration: 1.2, ease: 'expo.out', stagger: .045, delay: .15 });
+    };
+    // blinds: closed while the page lifts off, then the slats tip open from the bottom up
+    const tl = gsap.timeline({ paused: true }).to(slats, { scaleY: 0, duration: 1, ease: 'power2.inOut', stagger: { each: .07, from: 'end' } });
+    const flow = () => host.classList.contains('inflow');
+    const setLive = (on) => { host.classList.toggle('near', on); live = on; if (on) { t0 = t0 || gsap.ticker.time; stopLines.wake(); } };
+    // wide screens: the spacer scrolls in, the page lifts off the fixed footer, the blinds open
+    sts.push(ScrollTrigger.create({
+      trigger: space, start: 'top bottom', end: 'bottom bottom',
+      onToggle: (s) => { if (!flow()) setLive(s.isActive || s.progress > .5); },
+      onUpdate: (s) => { if (flow()) return; tl.progress(Math.min(1, Math.max(0, (s.progress - .2) / .75))); if (s.progress > .55) show(); },
+    }));
+    // phones and short screens: an ordinary footer at the end of the page
+    sts.push(ScrollTrigger.create({
+      trigger: f, start: 'top bottom', end: 'bottom top',
+      onToggle: (s) => { if (flow()) setLive(s.isActive); },
+      onUpdate: (s) => { if (flow() && s.progress > .12) show(); },
+    }));
   }
-  return () => { ro.disconnect(); stop(); };
+  return () => { ro.disconnect(); stopLines(); gsap.ticker.remove(drift); f.removeEventListener('pointermove', onMove); sts.forEach((s) => s.kill()); };
 }
 
 export function pageHero({ title, lead = '', meta = [], crumb = null, theme = 't-ink', name = 'Intro', extra = '' }) {
   return `
 <section class="page-hero sec ${theme}" data-name="${esc(name)}">
-  <svg class="zig page-zig" preserveAspectRatio="none" aria-hidden="true"></svg>
+  <svg class="zig page-zig" preserveAspectRatio="none" aria-hidden="true" data-depth="-12"></svg>
   ${crumb ? `<nav class="crumb label" aria-label="Breadcrumb"><a href="#/">Lampblack</a><span>/</span><a href="${crumb[1]}">${crumb[0]}</a></nav>` : ''}
   <div class="wrap">
-    <h1 class="h-xl" data-split="chars" data-intro>${title}</h1>
-    <div class="ph-row">
+    <h1 class="h-xl" data-split="chars" data-intro data-depth="18">${title}</h1>
+    <div class="ph-row" data-depth="6">
       ${lead ? `<p class="lead" data-split data-intro data-delay=".3">${lead}</p>` : ''}
       <div class="meta">${meta.map(([k, v]) => `<div data-r="up" data-stagger><span class="label">${k}</span><b>${v}</b></div>`).join('')}</div>
     </div>

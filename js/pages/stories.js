@@ -10,7 +10,7 @@ const BEATS = ['All', ...new Set(STORIES.map((s) => s.beat))];
 export function storiesIndex() {
   const html = `
 ${pageHero({ title: 'Stories', lead: 'Every investigation we have published, with the documents and data behind each one. Newest first.', meta: [['Published', '63'], ['Since', '2009'], ['Average', '7 months']], name: 'Stories' })}
-<section class="sec t-paper" data-name="Archive">
+<section class="sec t-paper" data-name="Archive" data-ghost="63 stories">
   <div class="wrap">
     <div class="filters">
       <div class="chips" role="group" aria-label="Filter by beat">${BEATS.map((b, i) => `<button class="chip" aria-pressed="${i === 0}" data-beat="${b}">${b}</button>`).join('')}</div>
@@ -18,14 +18,14 @@ ${pageHero({ title: 'Stories', lead: 'Every investigation we have published, wit
     </div>
     <div class="cards">
       ${STORIES.map((s) => `<a class="card" href="#/stories/${s.slug}" data-beat="${s.beat}" data-cursor="Read">
-        <div class="ph-wrap" data-r="shard">${ph(s.ph)}<span class="card-shard"></span></div>
+        <div class="ph-wrap" data-r="shard">${ph(s.ph, '3/2', '', 'data-screen="halftone"')}<span class="card-shard"></span></div>
         <h3 class="h-s">${esc(s.title)}</h3>
         <div class="card-meta label"><span>${esc(s.beat)}</span><span>${fmtDate(s.date)}</span><span>${s.read}</span></div><p>${esc(s.dek)}</p></a>`).join('')}
     </div>
   </div>
   <div class="mq-gap">${mq(STORIES.flatMap((s) => [s.title, s.ph[3]]), { rev: true, label: 'Investigations: ' + STORIES.map((s) => s.title).join(', ') })}</div>
 </section>
-${footer(null)}`;
+${footer()}`;
   return {
     title: 'Stories', label: 'Stories', html, description: 'Every Lampblack investigation, with the documents and data behind it.',
     mount(root) {
@@ -57,16 +57,16 @@ export function story({ slug }) {
   const next = STORIES[(i + 1) % STORIES.length];
   const html = `
 <section class="page-hero art-hero sec t-ink" data-name="${esc(s.title)}">
-  ${ph(s.ph, 'auto', '', 'data-par="12"')}<div class="scr"></div>
+  ${ph(s.ph, 'auto', '', 'data-par="12" data-depth="-18"')}<div class="scr"></div>
   <nav class="crumb label" aria-label="Breadcrumb" style="z-index:3"><a href="#/">Lampblack</a><span>/</span><a href="#/stories">Stories</a><span>/</span><span>${esc(s.beat)}</span></nav>
   <div class="wrap">
-    <h1 class="h-xl" data-split="chars" data-intro>${esc(s.title)}</h1>
+    <h1 class="h-xl" data-split="chars" data-intro data-depth="14">${esc(s.title)}</h1>
     <div class="ph-row"><p class="lead" data-split data-intro data-delay=".3">${esc(s.dek)}</p>
       <div class="meta"><div><span class="label">Published</span><b>${fmtDate(s.date)}</b></div><div><span class="label">Reading</span><b>${s.read}</b></div><div><span class="label">Reporting</span><b>${s.team.join(' & ')}</b></div></div></div>
   </div>
 </section>
 
-<section class="sec t-paper" data-name="The story">
+<section class="sec t-paper" data-name="The story" data-ghost="${esc(s.beat)}">
   <div class="wrap art-body">
     <aside class="art-aside">
       <div><div class="num" data-odo="${s.stat.value}" data-dec="${String(s.stat.value).includes('.') ? 1 : 0}" data-unit="${s.stat.unit}"></div><span class="label mute">${esc(s.stat.label)}</span></div>
@@ -113,7 +113,7 @@ export function story({ slug }) {
   ${ph(next.ph, 'auto', '', 'data-par="10"')}<div class="scr"></div>
   <div class="wrap"><span class="h-l">${esc(next.title)}</span><span style="display:flex;align-items:center;gap:16px">${holdRing}<span class="label">Hold for the next story</span></span></div>
 </a>
-${footer(null)}`;
+${footer()}`;
   return {
     title: s.title, label: s.title, html, description: s.dek,
     mount(root) {
