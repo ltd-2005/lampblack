@@ -81,9 +81,8 @@ const cursor = document.querySelector('.cursor');
 if (env.fine && !env.reduced) {
   html.classList.add('has-cursor');
   const dot = cursor, disc = cursor.querySelector('.cursor-disc span');
-  const xTo = gsap.quickTo(dot, 'x', { duration: .32, ease: 'power3' });
-  const yTo = gsap.quickTo(dot, 'y', { duration: .32, ease: 'power3' });
-  addEventListener('pointermove', (e) => { xTo(e.clientX); yTo(e.clientY); }, { passive: true });
+  // no easing: the cursor sits exactly on the pointer every event (Đạt asked for no trailing delay)
+  addEventListener('pointermove', (e) => { dot.style.transform = `translate3d(${e.clientX}px,${e.clientY}px,0)`; }, { passive: true });
   addEventListener('pointerdown', () => cursor.classList.add('is-down'));
   addEventListener('pointerup', () => cursor.classList.remove('is-down'));
   document.addEventListener('pointerover', (e) => {
