@@ -15,7 +15,7 @@ ${pageHero({ title: 'Rooms', lead: 'Inside the bonded warehouse on Harrowgate Qu
 <section class="sec t-soot mq-sec" data-name="Hire">
   ${mq(ROOMS.flatMap((r) => [r.title, r.gallery[0][3]]), { rev: true, label: 'Rooms for hire: ' + ROOMS.map((r) => r.title).join(', ') })}
 </section>
-${footer(null)}`;
+${footer()}`;
   return {
     title: 'Rooms', label: 'Rooms', html, description: 'The newsroom, studio, archive and sound suite at Lampblack, Bristol.',
     mount(root) {
@@ -52,7 +52,7 @@ export function room({ slug }) {
   const gallery = [r.ph, ...r.gallery];
   const html = `
 ${pageHero({ title: esc(r.title), lead: esc(r.dek), meta: [['Size', r.size], ['Seats', r.seats]], crumb: ['Rooms', '#/rooms'], name: r.title, theme: 't-soot' })}
-<section class="sec t-paper" data-name="Specs">
+<section class="sec t-paper" data-name="Specs" data-ghost="${r.size}">
   <div class="wrap">
     <div class="specs">${r.specs.map(([k, v]) => `<div data-r="up" data-stagger><b>${esc(v)}</b><span class="label mute">${esc(k)}</span></div>`).join('')}</div>
   </div>
@@ -110,7 +110,7 @@ ${pageHero({ title: esc(r.title), lead: esc(r.dek), meta: [['Size', r.size], ['S
   ${ph(next.ph, 'auto', '', 'data-par="10"')}<div class="scr"></div>
   <div class="wrap"><span class="h-l">${esc(next.title)}</span><span style="display:flex;align-items:center;gap:16px">${holdRing}<span class="label">Hold for the next room</span></span></div>
 </a>
-${footer(null)}`;
+${footer()}`;
   return {
     title: r.title, label: r.title, html, description: r.dek,
     mount(root) {

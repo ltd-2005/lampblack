@@ -208,7 +208,9 @@ export function dotMap(wrap, bureaus, { hq = 'bristol', list, onPick } = {}) {
   });
   wrap.addEventListener('pointerleave', () => { ptr.on = false; kick(); });
   const ro = new ResizeObserver(size); ro.observe(canvas);
-  const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible) kick(); }); io.observe(canvas);
+  // looping dots and rings run only while the map is on screen
+  const loops = [];
+  const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible) kick(); loops.forEach((t) => (visible ? t.resume() : t.pause())); }); io.observe(canvas);
   size();
   if (!env.reduced) {
     const tl = gsap.timeline({ scrollTrigger: once(wrap, 'top 75%') });
@@ -219,13 +221,17 @@ export function dotMap(wrap, bureaus, { hq = 'bristol', list, onPick } = {}) {
         // a dot travels each arc on a loop
         arcs.forEach((a, i) => {
           const c = document.createElementNS(NS, 'circle'); c.setAttribute('r', 2.6); c.setAttribute('fill', '#e3e1d9'); trav.appendChild(c);
-          const L = a.getTotalLength(), o = { t: 0 };
-          gsap.to(o, { t: 1, duration: 3 + (i % 4) * .7, repeat: -1, ease: 'none', delay: i * .3, onUpdate: () => { const p = a.getPointAtLength(o.t * L); c.setAttribute('cx', p.x); c.setAttribute('cy', p.y); } });
+          // sample the arc once; each frame only interpolates (getPointAtLength every frame was the costliest call on the page)
+          const L = a.getTotalLength(), N = 96, pts = Array.from({ length: N + 1 }, (_, k) => a.getPointAtLength(L * k / N)), o = { t: 0 };
+          loops.push(gsap.to(o, { t: 1, duration: 3 + (i % 4) * .7, repeat: -1, ease: 'none', delay: i * .3, paused: !visible, onUpdate: () => {
+            const f = o.t * N, k = Math.min(N - 1, f | 0), u = f - k, p0 = pts[k], p1 = pts[k + 1];
+            c.setAttribute('cx', (p0.x + (p1.x - p0.x) * u).toFixed(1)); c.setAttribute('cy', (p0.y + (p1.y - p0.y) * u).toFixed(1));
+          } }));
         });
       });
-    gsap.to(svg.querySelectorAll('.ring'), { attr: { r: 16 }, opacity: 0, duration: 2, repeat: -1, ease: 'power1.out', stagger: { each: .25, repeat: -1 } });
+    loops.push(gsap.to(svg.querySelectorAll('.ring'), { attr: { r: 16 }, opacity: 0, duration: 2, repeat: -1, ease: 'power1.out', paused: !visible, stagger: { each: .25, repeat: -1 } }));
   }
-  return () => { ro.disconnect(); io.disconnect(); cancelAnimationFrame(raf); };
+  return () => { ro.disconnect(); io.disconnect(); cancelAnimationFrame(raf); loops.forEach((t) => t.kill()); };
 }
 
 // Small map with real coastline, cropped to the places [lon,lat,label] (tale pages)

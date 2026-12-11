@@ -22,7 +22,7 @@ ${pageHero({ title: 'Owned by<br>its <em>readers</em>', lead: 'Lampblack started
     <div class="yr-text">${HISTORY.map(([y, t]) => `<p><span class="label" style="display:block;margin-bottom:12px;color:var(--mark)">${y}</span>${esc(t)}</p>`).join('')}</div>
   </div>
 </section>
-<section class="sec t-paper" data-name="Values">
+<section class="sec t-paper" data-name="Values" data-ghost="The rules">
   <div class="wrap">
     <div class="sec-head"><h2 class="h-l" data-split data-redact>Four <em>rules</em></h2><p class="body" data-r="up">Written on the wall of the Long Room in 2015. {{We have broken none of them.}}</p></div>
     <div class="values">
@@ -44,7 +44,7 @@ ${pageHero({ title: 'Owned by<br>its <em>readers</em>', lead: 'Lampblack started
     <ul class="bureau-list">${Object.entries(BUREAUS).map(([id, b]) => `<li><button data-id="${id}"><span>${b.city}</span><span>since ${b.since}</span></button></li>`).join('')}</ul></div>
   </div>
 </section>
-${footer(null)}`;
+${footer()}`;
   return {
     title: 'About', label: 'About', html, description: 'How Lampblack is owned, funded and run.',
     mount(root) {
@@ -72,16 +72,16 @@ ${footer(null)}`;
 export function team() {
   const html = `
 ${pageHero({ title: 'The <em>newsroom</em>', lead: 'Reporters, editors, analysts, camera operators and one very patient lawyer. Here are some of them.', meta: [['Staff', '61'], ['Desks', '10']], name: 'Team', theme: 't-moss' })}
-<section class="sec t-paper" data-name="People">
+<section class="sec t-paper" data-name="People" data-ghost="Newsroom">
   <div class="wrap team-grid">
-    ${TEAM.map(([n, r, p], i) => `<article class="member" data-r="up"><div class="tilt" data-cursor="Hello">${ph(p, '4/5', '', 'data-par="6"')}</div><h3 class="h-s">${n}</h3><p>${r}</p></article>`).join('')}
+    ${TEAM.map(([n, r, p], i) => `<article class="member" data-r="up"><div class="tilt" data-cursor="Hello">${ph(p, '4/5', '', 'data-par="6" data-screen="dither"')}</div><h3 class="h-s">${n}</h3><p>${r}</p></article>`).join('')}
   </div>
   <div class="mq-gap">${mq(['Reporters', 3, 'Editors', 5, 'Data', 35, 'Camera', 19, 'Sound', 15, 'Lawyer', 34], { label: 'Who works here' })}</div>
 </section>
 <section class="sec t-ink" data-name="Jobs">
   <div class="wrap sec-head" style="margin:0"><h2 class="h-l" data-split data-redact>We are <em>hiring</em></h2><div class="body" data-r="up"><p>Two openings: a data reporter for the Bristol desk and a producer for the documentary unit. {{Applications close 23 January 2027.}}</p>${btn('#/contact', 'Ask about the roles')}</div></div>
 </section>
-${footer(null)}`;
+${footer()}`;
   return {
     title: 'Team', label: 'Team', html, description: 'The people who work at Lampblack.',
     mount(root) {
@@ -100,7 +100,7 @@ ${footer(null)}`;
 export function contact() {
   const html = `
 ${pageHero({ title: 'Get in <em>touch</em>', lead: 'For tips, use the secure form. For everything else, write to the desk and a person will read it.', meta: [['Desk hours', '6 am - 2 am'], ['Reply', '2 days']], name: 'Contact', theme: 't-steel' })}
-<section class="sec t-paper" data-name="Write to us">
+<section class="sec t-paper" data-name="Write to us" data-ghost="In confidence">
   <div class="wrap contact-grid">
     <form class="cform" novalidate data-r="up">
       <div class="field"><label>This is about</label><div class="choice">${['A tip', 'Services', 'Press', 'Jobs', 'Something else'].map((c, i) => `<button type="button" class="chip" aria-pressed="${i === 0}">${c}</button>`).join('')}</div><input type="hidden"></div>
@@ -124,11 +124,11 @@ ${pageHero({ title: 'Get in <em>touch</em>', lead: 'For tips, use the secure for
   <div class="wrap"><div class="sec-head"><h2 class="h-m" data-split data-redact>Our other <em>desks</em></h2></div>
   <div class="offices">${Object.values(BUREAUS).slice(1).map((b) => `<div data-r="up" data-stagger><b>${b.city}</b><span class="mute">${b.role}<br>${b.staff} staff since ${b.since}</span></div>`).join('')}</div></div>
 </section>
-${footer(null)}`;
+${footer()}`;
   return { title: 'Contact', label: 'Contact', html, description: 'Contact the Lampblack desk, send a tip or visit us in Bristol.', mount(root) { mountZigs(root); formHandler(root.querySelector('.cform')); standard(root); return mountFooter(root); }, intro: playIntroAll };
 }
 
 export function notFound() {
-  const html = `${pageHero({ title: 'This page<br>was <em>pulled</em>', lead: 'Either it never existed or the lawyers got to it first. Try the stories instead.', name: 'Not found', extra: `<div style="margin-top:36px">${btn('#/stories', 'Read the stories')}</div>` })}${footer(null)}`;
+  const html = `${pageHero({ title: 'This page<br>was <em>pulled</em>', lead: 'Either it never existed or the lawyers got to it first. Try the stories instead.', name: 'Not found', extra: `<div style="margin-top:36px">${btn('#/stories', 'Read the stories')}</div>` })}${footer()}`;
   return { title: 'Not found', label: 'Not found', html, mount(root) { mountZigs(root); standard(root); return mountFooter(root); }, intro: playIntroAll };
 }

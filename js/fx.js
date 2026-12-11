@@ -64,7 +64,7 @@ export function zig(svg, { gap = 26, amp = 14, seg = 60, color = 'currentColor',
 }
 
 // Canvas field of chevron lines that bend away from the pointer (loader + footer)
-export function lineField(canvas, { color = 'rgba(227,225,217,.22)', gap = 22, amp = 10, seg = 54, push = 60 } = {}) {
+export function lineField(canvas, { color = 'rgba(227,225,217,.22)', gap = 22, amp = 10, seg = 54, push = 60, gate = () => true } = {}) {
   const ctx = canvas.getContext('2d');
   let W = 0, H = 0, dpr = 1, raf = 0, visible = true, t = 0, last = 0;
   const p = { x: -9999, y: -9999, tx: -9999, ty: -9999 };
@@ -91,7 +91,7 @@ export function lineField(canvas, { color = 'rgba(227,225,217,.22)', gap = 22, a
       }
     }
     ctx.stroke();
-    if (visible && !env.reduced) raf = requestAnimationFrame(draw);
+    if (visible && gate() && !env.reduced) raf = requestAnimationFrame(draw);
   };
   const move = (e) => { const r = canvas.getBoundingClientRect(); p.tx = e.clientX - r.left; p.ty = e.clientY - r.top; if (p.x < -9000) { p.x = p.tx; p.y = p.ty; } };
   const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible && !raf) raf = requestAnimationFrame(draw); });
@@ -99,7 +99,10 @@ export function lineField(canvas, { color = 'rgba(227,225,217,.22)', gap = 22, a
   const ro = new ResizeObserver(() => { size(); if (!raf) raf = requestAnimationFrame(draw); }); ro.observe(canvas);
   addEventListener('pointermove', move, { passive: true });
   raf = requestAnimationFrame(draw);
-  return () => { cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); removeEventListener('pointermove', move); };
+  const off = () => { cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); removeEventListener('pointermove', move); };
+  // a gated field (one that sits under the page) is woken again when it can be seen
+  off.wake = () => { if (!raf && visible) raf = requestAnimationFrame(draw); };
+  return off;
 }
 
 // ---------- Text reveals ----------

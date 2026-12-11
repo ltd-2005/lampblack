@@ -26,8 +26,8 @@ export default function home() {
   <div class="hero-glow" aria-hidden="true"></div>
   <p class="hero-hint label">${env.fine ? 'Move your light across the page' : 'The light reads the page for you'}</p>
   <div class="hero-inner wrap">
-    <h1 class="hero-head"><span class="h-xl" data-split="lines" data-redact data-intro>We read what<br>they <em>blacked out</em></span></h1>
-    <div class="hero-foot">
+    <h1 class="hero-head" data-depth="16"><span class="h-xl" data-split="lines" data-redact data-intro>We read what<br>they <em>blacked out</em></span></h1>
+    <div class="hero-foot" data-depth="6">
       <p class="lead" data-split data-intro data-delay=".5">An independent newsroom in Bristol. We spend **months on one story**, publish the documents behind it, and {{keep reporting until something changes}}.</p>
       <div class="hero-ctas" data-hero-ctas>${btn('#/contact', 'Send us a tip')}${btn('#/stories', 'Read the investigations', 'ghost')}</div>
     </div>
@@ -54,7 +54,7 @@ export default function home() {
   ${mq(OUTLETS, { label: 'Outlets that have carried our work', dash: true })}
 </section>
 
-<section class="latest sec t-ink" data-name="Investigations" data-wipe="peak">
+<section class="latest sec t-ink" data-name="Investigations" data-ghost="On the record" data-wipe="peak">
   <div class="wrap latest-head">
     <h2 class="h-l" data-split data-redact>Latest<br><em>investigations</em></h2>
     ${btn('#/stories', 'All 63 stories', 'ghost')}
@@ -102,9 +102,9 @@ export default function home() {
 </section>
 
 <section class="feature sec" data-name="Now showing" data-wipe="tear">
-  ${ph(TALES[0].ph, 'auto', '', 'data-par="10"')}
+  ${ph(TALES[0].ph, 'auto', '', 'data-par="10" data-depth="-20"')}
   <div class="feature-scrim"></div>
-  <h2 class="feature-vert" aria-label="${TALES[0].title}"><span>Salt</span><span>Ledger</span></h2>
+  <h2 class="feature-vert" data-depth="16" aria-label="${TALES[0].title}"><span>Salt</span><span>Ledger</span></h2>
   <div class="feature-body">
     <p class="lead" data-split>${esc(TALES[0].dek)}</p>
     <div class="feature-meta" data-r="up"><div><span class="label">Format</span><b>3 episodes</b></div><div><span class="label">Runtime</span><b>156 min</b></div><div><span class="label">Premiere</span><b>Jan 2027</b></div></div>
@@ -144,7 +144,7 @@ export default function home() {
   </div>
 </section>
 
-<section class="services sec t-paper" data-name="Services" data-wipe="diagR">
+<section class="services sec t-paper" data-name="Services" data-ghost="For hire" data-wipe="diagR">
   <div class="wrap">
     <div class="svc-head"><h2 class="h-l" data-split data-redact>What we do<br>for <em>others</em></h2>${btn('#/services', 'All services', 'ghost')}</div>
     <div class="acc" role="list">
@@ -177,7 +177,7 @@ export default function home() {
   ${mq(['The Salt Ledger', 20, 'Nine Winters', 38, 'Paper Coast', 26, 'The Lamplighters', 6], { rev: true })}
 </section>
 
-<section class="awards sec t-paper" data-name="Recognition" data-wipe="tear">
+<section class="awards sec t-paper" data-name="Recognition" data-ghost="Since 2009" data-wipe="tear">
   <div class="wrap">
     <div class="sec-head"><h2 class="h-l" data-split data-redact>Prizes we <em>keep</em><br>in a drawer</h2><p class="body" data-r="up">Nice to have. {{The policy changes matter more}}, but these help when we ask foundations for money.</p></div>
     <div class="stack">${AWARDS.map(([y, a, w, by]) => `<article class="stack-card"><span class="yr">${y}</span><div class="what"><h3 class="h-m">${a}</h3><p class="lead">${w}</p><p class="label" style="margin-top:16px;opacity:.7">${by}</p></div><span class="veil"></span></article>`).join('')}</div>
@@ -217,7 +217,7 @@ export default function home() {
   </div>
 </section>
 
-<section class="dispatch sec t-paper" data-name="The Dispatch" data-wipe="diag">
+<section class="dispatch sec t-paper" data-name="The Dispatch" data-ghost="Wednesdays" data-wipe="diag">
   <div class="wrap">
     <div class="dispatch-grid">
       <h2 class="h-l" data-split data-redact>The <em>Dispatch</em>,<br>every Wednesday</h2>
@@ -227,7 +227,7 @@ export default function home() {
   </div>
 </section>
 
-${footer('tear')}`;
+${footer()}`;
 
   return {
     title: '', label: 'Lampblack', html,
@@ -239,13 +239,14 @@ ${footer('tear')}`;
         latest: hxScene, impact: impactScene, mapsec: (s) => cleanups.push(dotMap(s.querySelector('.map-wrap'), BUREAUS, { list: s.querySelector('.bureau-list') })),
         feature: featureScene, process: processScene, newsroom: newsroomScene, money: (s) => moneyFlow(s.querySelector('#flow'), MONEY),
         services: accScene, rooms: loopScene, 'tales-sec': (s) => cleanups.push(floatPreview(s.querySelector('.tl'), TALES.map((t) => ph(t.ph, 'auto')))),
-        awards: stackScene, tip: (s) => formHandler(s.querySelector('.tip-form')), dispatch: (s) => subScene(s), foot: (s) => cleanups.push(mountFooter(root)),
+        awards: stackScene, tip: (s) => formHandler(s.querySelector('.tip-form')), dispatch: (s) => subScene(s),
       };
       wipes(root, (S) => {
         const key = Object.keys(scenes).find((k) => S.classList.contains(k));
         if (key) { const c = scenes[key](S); if (typeof c === 'function') cleanups.push(c); }
       });
       standard(root);
+      cleanups.push(mountFooter(root));
       return () => cleanups.forEach((c) => typeof c === 'function' && c());
     },
     intro(root) {
