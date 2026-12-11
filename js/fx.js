@@ -295,6 +295,9 @@ export function wipes(root, each = () => {}) {
     const kind = S.dataset.wipe;
     if (!on || !kind || i === 0) { each(S); return; }
     const P = secs[i - 1];
+    // A section shorter than the screen would still be held by its own wipe when the next wipe
+    // starts holding it, and the two would fight over its position. Both ends of a wipe get at least a full screen.
+    S.style.minHeight = P.style.minHeight = '100vh';
     let bands;
     if (kind === 'bands') {
       bands = document.createElement('div'); bands.className = 'wipe-bands'; bands.innerHTML = '<i></i><i></i><i></i>'; bands.style.display = 'block';
