@@ -1,12 +1,14 @@
 # Lampblack
 
+**Live site: https://ltd-2005.github.io/lampblack/**
+
 Website for Lampblack, a fictional investigative newsroom in Bristol. Static files only: no build step, no server code.
 
 ## Publish on GitHub Pages
 
 1. Put every file in this folder at the root of the repository (keep `.nojekyll`).
 2. On GitHub: Settings > Pages > Build and deployment > Source: "Deploy from a branch", Branch: `main`, folder `/ (root)`.
-3. The site appears at `https://<user>.github.io/<repo>/` after a minute.
+3. The site appears at https://ltd-2005.github.io/lampblack/ after a minute.
 
 Pages use hash links (`#/stories`, `#/rooms/the-vault`), so every page works on GitHub Pages without redirects.
 
