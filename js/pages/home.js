@@ -1,5 +1,5 @@
 import { STORIES, TALES, SERVICES, ROOMS, TEAM, STATS, CHARTS, BUREAUS, PROCESS, MONEY, AWARDS, OUTLETS, DISPATCH, SITE } from '../data.js';
-import { env, ph, btn, button, ARROW, PLAY, esc, fmtDate, wipes, standard, marquee, odometer, setOdo, playIntro } from '../fx.js';
+import { env, ph, btn, button, ARROW, PLAY, esc, fmtDate, wipes, standard, mq, odometer, setOdo, playIntro } from '../fx.js';
 import { barChart, lineChart, donut, waffle, dotMap, moneyFlow } from '../viz.js';
 import { footer, mountFooter, floatPreview, formHandler } from './common.js';
 import { P } from '../photos.js';
@@ -28,7 +28,7 @@ export default function home() {
   <div class="hero-inner wrap">
     <h1 class="hero-head"><span class="h-xl" data-split="lines" data-redact data-intro>We read what<br>they <em>blacked out</em></span></h1>
     <div class="hero-foot">
-      <p class="lead" data-split data-intro data-delay=".5">An independent newsroom in Bristol. We spend months on one story, publish the documents behind it, and keep reporting until something changes.</p>
+      <p class="lead" data-split data-intro data-delay=".5">An independent newsroom in Bristol. We spend **months on one story**, publish the documents behind it, and {{keep reporting until something changes}}.</p>
       <div class="hero-ctas" data-hero-ctas>${btn('#/contact', 'Send us a tip')}${btn('#/stories', 'Read the investigations', 'ghost')}</div>
     </div>
   </div>
@@ -39,7 +39,7 @@ export default function home() {
     <div class="reel-frame">${ph(P(3), 'auto')}<div class="reel-scrim"></div></div>
     <div class="reel-word l" aria-hidden="true">Documents</div>
     <div class="reel-word r" aria-hidden="true">First</div>
-    <p class="reel-cap lead">Every story we publish links to the records behind it. 41,000 pages so far, free to read.</p>
+    <p class="reel-cap lead">Every story we publish links to the records behind it. {{41,000 pages so far, free to read.}}</p>
     <a class="play reel-play" href="#/tales/the-lamplighters" data-cursor="Watch" aria-label="Watch the newsroom film"><span class="play-ring"></span><span class="play-in">${PLAY}<span>Reel</span></span></a>
   </div>
 </section>
@@ -48,10 +48,10 @@ export default function home() {
   <div class="wrap">
     <div class="carried-grid">
       <div class="scrub">61 people in an old bonded warehouse on Bristol's quay <span class="pill">${ph(P(23), 'auto')}</span> We take no advertising and answer to 18,400 members <span class="pill">${ph(P(22), 'auto')}</span> Our reporting has been carried by these outlets since 2009.</div>
-      <div class="carried-side body" data-r="up"><p>Members pay from £5 a month. Foundations cover a quarter of the costs and never see a story before it runs.</p><a class="link" href="#/about">How we are funded</a></div>
+      <div class="carried-side body" data-r="up"><p>Members pay **from £5 a month**. Foundations cover a quarter of the costs and {{never see a story before it runs}}.</p><a class="link" href="#/about">How we are funded</a></div>
     </div>
   </div>
-  <div class="mq" aria-label="Outlets that have carried our work"><div class="mq-track">${OUTLETS.map((o) => `<span class="mq-item">${o}</span>`).join('')}</div></div>
+  ${mq(OUTLETS, { label: 'Outlets that have carried our work', dash: true })}
 </section>
 
 <section class="latest sec t-ink" data-name="Investigations" data-wipe="peak">
@@ -75,7 +75,7 @@ export default function home() {
   <div class="wrap">
     <div class="impact-top">
       <h2 class="h-l" data-split data-redact>What changed<br><em>because</em> we asked</h2>
-      <p class="lead" data-r="up">Every investigation gets a follow-up at three, six and twelve months. These are the running totals.</p>
+      <p class="lead" data-r="up">Every investigation gets a follow-up at **three, six and twelve months**. These are the running totals.</p>
     </div>
     <div class="stats">${STATS.map((s) => `<div class="stat" data-r="up" data-stagger><div class="num" data-odo="${s.value}" data-dec="${s.dec || 0}"></div><span class="label">${s.label}</span></div>`).join('')}</div>
     <div class="charts">
@@ -85,13 +85,14 @@ export default function home() {
       <div class="chart c-waffle" id="ch-waffle" data-r="fade"><h3>What happened after publication, per 100 stories</h3></div>
     </div>
   </div>
+  ${mq(['Money', 27, 'Housing', 28, 'Health', 29, 'Environment', 30, 'Public money', 31, 'Work', 32], { label: 'Beats we report on: money, housing, health, environment, public money, work' })}
 </section>
 
 <section class="mapsec sec t-ink" data-name="Bureaus" data-wipe="diagR">
   <div class="wrap">
     <div class="map-top">
       <h2 class="h-l" data-split data-redact>Ten desks,<br><em>five</em> continents</h2>
-      <p class="body" data-r="up">Bristol is home. The other nine desks follow the money when it leaves the country, which it usually does.</p>
+      <p class="body" data-r="up">Bristol is home. The other nine desks follow the money when it leaves the country, {{which it usually does}}.</p>
     </div>
     <div class="map-grid">
       <div class="map-wrap" data-r="fade"><canvas aria-hidden="true"></canvas><svg role="group" aria-label="Map of Lampblack bureaus"></svg><div class="map-card" aria-hidden="true"></div></div>
@@ -109,7 +110,7 @@ export default function home() {
     <div class="feature-meta" data-r="up"><div><span class="label">Format</span><b>3 episodes</b></div><div><span class="label">Runtime</span><b>156 min</b></div><div><span class="label">Premiere</span><b>Jan 2027</b></div></div>
     <div data-r="up">${btn('#/tales/the-salt-ledger', 'About the series')}</div>
   </div>
-  <a class="play" href="#/tales/the-salt-ledger" data-cursor="Watch" data-magnetic=".4" aria-label="Watch the trailer for The Salt Ledger"><span class="play-ring"></span><span class="play-in">${PLAY}<span>Trailer</span></span></a>
+  <a class="play" href="#/tales/the-salt-ledger" data-cursor="Watch" aria-label="Watch the trailer for The Salt Ledger"><span class="play-ring"></span><span class="play-in">${PLAY}<span>Trailer</span></span></a>
 </section>
 
 <section class="process sec t-paper" data-name="Method" data-wipe="bands">
@@ -136,7 +137,7 @@ export default function home() {
   <div class="wrap">
     <div class="money-head">
       <h2 class="h-l" data-split data-redact>Follow<br><em>the money</em></h2>
-      <div class="body" data-r="up"><p>£42m left the Port of Avonmouth as dredging contracts. Hover a box to see where each pound went next. Figures from The Harbour Contracts, in millions.</p><a class="link" href="#/stories/the-harbour-contracts">Read the story</a></div>
+      <div class="body" data-r="up"><p>{{£42m left the Port of Avonmouth}} as dredging contracts. Hover a box to see where each pound went next. Figures from The Harbour Contracts, in millions.</p><a class="link" href="#/stories/the-harbour-contracts">Read the story</a></div>
     </div>
     <div class="flow-cols label"><span>Paid by</span><span>Paid to</span><span>Moved to</span><span>Ended up in</span></div>
     <div class="flow" id="flow"></div>
@@ -159,7 +160,7 @@ export default function home() {
 
 <section class="rooms sec t-soot" data-name="Rooms" data-wipe="slit">
   <div class="wrap">
-    <div class="sec-head"><h2 class="h-l" data-split data-redact>The <em>rooms</em></h2><p class="body" data-r="up">A warehouse built for bonded tobacco now holds a newsroom, a studio, an archive and a sound suite. Most of it can be hired.</p></div>
+    <div class="sec-head"><h2 class="h-l" data-split data-redact>The <em>rooms</em></h2><p class="body" data-r="up">A warehouse built for bonded tobacco now holds **a newsroom, a studio, an archive and a sound suite**. {{Most of it can be hired.}}</p></div>
     <div class="loop" aria-roledescription="carousel" aria-label="Rooms">
       ${ROOMS.map((r, i) => `<a class="loop-card" href="#/rooms/${r.slug}" aria-roledescription="slide" aria-label="${i + 1} of ${ROOMS.length}: ${esc(r.title)}" data-cursor="Drag">${ph(r.ph, 'auto')}<span class="gloss"></span><div class="loop-info"><h3 class="h-s">${esc(r.title)}</h3><span class="label">${esc(r.kind)}</span></div><span class="veil"></span></a>`).join('')}
     </div>
@@ -169,15 +170,16 @@ export default function home() {
 
 <section class="tales-sec sec t-ink" data-name="Tales">
   <div class="wrap">
-    <div class="sec-head"><h2 class="h-l" data-split data-redact>Longer <em>tales</em></h2><p class="body" data-r="up">Documentaries, series and podcasts. Some stories need two hours and a camera.</p></div>
+    <div class="sec-head"><h2 class="h-l" data-split data-redact>Longer <em>tales</em></h2><p class="body" data-r="up">Documentaries, series and podcasts. {{Some stories need two hours and a camera.}}</p></div>
     <ul class="tl">${TALES.map((t, i) => `<li data-r="up" data-stagger><a href="#/tales/${t.slug}" data-pi="${i}"><span class="tl-yr">${t.year}</span><span class="h-s">${esc(t.title)}</span><span class="mute">${esc(t.format)}</span>${ARROW}</a></li>`).join('')}</ul>
     <div style="margin-top:40px">${btn('#/tales', 'All tales', 'ghost')}</div>
   </div>
+  ${mq(['The Salt Ledger', 20, 'Nine Winters', 38, 'Paper Coast', 26, 'The Lamplighters', 6], { rev: true })}
 </section>
 
 <section class="awards sec t-paper" data-name="Recognition" data-wipe="tear">
   <div class="wrap">
-    <div class="sec-head"><h2 class="h-l" data-split data-redact>Prizes we <em>keep</em><br>in a drawer</h2><p class="body" data-r="up">Nice to have. The policy changes matter more, but these help when we ask foundations for money.</p></div>
+    <div class="sec-head"><h2 class="h-l" data-split data-redact>Prizes we <em>keep</em><br>in a drawer</h2><p class="body" data-r="up">Nice to have. {{The policy changes matter more}}, but these help when we ask foundations for money.</p></div>
     <div class="stack">${AWARDS.map(([y, a, w, by]) => `<article class="stack-card"><span class="yr">${y}</span><div class="what"><h3 class="h-m">${a}</h3><p class="lead">${w}</p><p class="label" style="margin-top:16px;opacity:.7">${by}</p></div><span class="veil"></span></article>`).join('')}</div>
   </div>
 </section>
@@ -186,7 +188,7 @@ export default function home() {
   <div class="wrap tip-grid">
     <div class="tip-left">
       <h2 class="h-l" data-split data-redact>Send us<br>a tip</h2>
-      <p class="lead" style="margin-top:28px" data-r="up">If you have seen something that should be public, tell us. You do not have to give your name.</p>
+      <p class="lead" style="margin-top:28px" data-r="up">If you have seen something that should be public, tell us. {{You do not have to give your name.}}</p>
       <div class="secure" data-r="up"><div><b>Encrypted</b>End to end, from your browser to two editors.</div><div><b>Anonymous</b>No account, no tracking, no logs kept.</div><div><b>Answered</b>A reporter replies within five working days.</div></div>
     </div>
     <form class="tip-form" novalidate data-r="up">
@@ -210,7 +212,7 @@ export default function home() {
         <div class="field"><label for="tip-contact">How should we reply?</label><input id="tip-contact" required data-msg="An email, Signal number or a safe word we can use." aria-describedby="tip-contact-err"><span class="err" id="tip-contact-err"></span></div>
         <div class="form-actions">${button('Send securely', '', 'type="submit"')}<button type="button" class="link" data-back>Back</button></div>
       </fieldset>
-      <div class="form-done" role="status"><h3 class="h-m">Tip received</h3><p class="lead">Two editors will read it today. A reporter will reply within five working days using the contact you gave us.</p></div>
+      <div class="form-done" role="status"><h3 class="h-m">Tip received</h3><p class="lead">**Two editors will read it today.** A reporter will reply within five working days using the contact you gave us.</p></div>
     </form>
   </div>
 </section>
@@ -233,7 +235,7 @@ ${footer('tear')}`;
     mount(root) {
       const cleanups = [];
       const scenes = {
-        hero: heroScene, reel: reelScene, carried: (s) => cleanups.push(marquee(s.querySelector('.mq'), { speed: 70 })),
+        hero: heroScene, reel: reelScene, 
         latest: hxScene, impact: impactScene, mapsec: (s) => cleanups.push(dotMap(s.querySelector('.map-wrap'), BUREAUS, { list: s.querySelector('.bureau-list') })),
         feature: featureScene, process: processScene, newsroom: newsroomScene, money: (s) => moneyFlow(s.querySelector('#flow'), MONEY),
         services: accScene, rooms: loopScene, 'tales-sec': (s) => cleanups.push(floatPreview(s.querySelector('.tl'), TALES.map((t) => ph(t.ph, 'auto')))),

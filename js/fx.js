@@ -1,7 +1,7 @@
 // Shared helpers: environment, placeholders, reveals, wipes, pointer effects.
 const { gsap, ScrollTrigger, SplitText } = window;
 import { META } from './photo-meta.js';
-import { PHOTOS } from './photos.js';
+import { PHOTOS, P } from './photos.js';
 
 export const env = {
   reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -16,6 +16,21 @@ export const CHECK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10
 
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+// Emphasis in copy: **key words** turn bold, {{key line}} turns bold in the section's accent.
+// Only text between tags is converted; inside attributes the markers are simply removed.
+export const plain = (s) => String(s).replace(/\*\*(.+?)\*\*/g, '$1').replace(/\{\{(.+?)\}\}/g, '$1');
+export function rich(html) {
+  return String(html).split(/(<[^>]*>)/).map((part) => part[0] === '<' ? plain(part)
+    : part.replace(/\*\*(.+?)\*\*/g, '<strong class="kw">$1</strong>').replace(/\{\{(.+?)\}\}/g, '<strong class="ka">$1</strong>')).join('');
+}
+
+// Accent emphasis fades from plain text into the accent (and, on light sections, a highlighter stroke) as it is read.
+export function emphasis(root) {
+  const els = root.querySelectorAll('.ka');
+  if (env.reduced) { els.forEach((m) => m.classList.add('on')); return; }
+  els.forEach((m) => ScrollTrigger.create({ trigger: m, start: 'top 84%', once: true, onEnter: () => m.classList.add('on') }));
+}
+
 // Placeholder image: [label, top, bottom]
 export function ph(p, ratio = '3/2', cls = '', attrs = '') {
   const [label, a, b, n] = p;
@@ -29,10 +44,10 @@ export function ph(p, ratio = '3/2', cls = '', attrs = '') {
 }
 
 export function btn(href, label, cls = '', extra = '') {
-  return `<a class="btn ${cls}" href="${href}" data-magnetic ${extra}><span class="bf"></span><span class="bl"><span>${label}</span><span aria-hidden="true">${label}</span></span>${ARROW}</a>`;
+  return `<a class="btn ${cls}" href="${href}" ${extra}><span class="bf"></span><span class="bl"><span>${label}</span><span aria-hidden="true">${label}</span></span>${ARROW}</a>`;
 }
 export function button(label, cls = '', extra = '') {
-  return `<button class="btn ${cls}" data-magnetic ${extra}><span class="bf"></span><span class="bl"><span>${label}</span><span aria-hidden="true">${label}</span></span>${ARROW}</button>`;
+  return `<button class="btn ${cls}" ${extra}><span class="bf"></span><span class="bl"><span>${label}</span><span aria-hidden="true">${label}</span></span>${ARROW}</button>`;
 }
 
 export const fmtDate = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -223,46 +238,58 @@ export function setOdo(el, n, pad = 2) {
 }
 
 // ---------- Pointer ----------
-export function magnetic(root) {
-  root.querySelectorAll('.btn').forEach((b) => {
-    b.addEventListener('pointerenter', (e) => { const r = b.getBoundingClientRect(); b.style.setProperty('--fx', e.clientX - r.left + 'px'); b.style.setProperty('--fy', e.clientY - r.top + 'px'); });
-    b.addEventListener('pointerleave', (e) => { const r = b.getBoundingClientRect(); b.style.setProperty('--fx', e.clientX - r.left + 'px'); b.style.setProperty('--fy', e.clientY - r.top + 'px'); });
-  });
-  if (!env.fine || env.reduced) return;
-  root.querySelectorAll('[data-magnetic]').forEach((el) => {
-    const xTo = gsap.quickTo(el, 'x', { duration: .6, ease: 'power3' });
-    const yTo = gsap.quickTo(el, 'y', { duration: .6, ease: 'power3' });
-    let r;
-    el.addEventListener('pointerenter', () => (r = el.getBoundingClientRect()));
-    el.addEventListener('pointermove', (e) => {
-      if (!r) return;
-      const s = parseFloat(el.dataset.magnetic) || .3;
-      xTo(Math.max(-18, Math.min(18, (e.clientX - r.left - r.width / 2) * s)));
-      yTo(Math.max(-18, Math.min(18, (e.clientY - r.top - r.height / 2) * s)));
-    });
-    el.addEventListener('pointerleave', () => { gsap.to(el, { x: 0, y: 0, duration: 1, ease: 'elastic.out(1,.4)' }); });
-  });
+export function magnetic() {
+  // Buttons no longer follow the pointer (Đạt, Dec 11): kept as a no-op so callers stay simple.
+}
+
+// Marquee of words mixed with photo pills. items: strings are words, numbers are photos (1-40).
+export function mq(items, { rev = false, label = '', dash = false } = {}) {
+  const words = items.filter((it) => typeof it === 'string');
+  const html = items.map((it) => typeof it === 'number'
+    ? `<span class="mq-item mp"><span class="mp-in">${ph(P(it), 'auto', 'cover')}</span></span>`
+    : `<span class="mq-item mw">${esc(it)}</span>`).join('');
+  return `<div class="mq mqx${rev ? ' rev' : ''}${dash ? ' dash' : ''}" role="group" aria-label="${esc(label || words.join(', '))}"><div class="mq-track" aria-hidden="true">${html}</div></div>`;
+}
+export function mountMarquees(root) {
+  const offs = [...root.querySelectorAll('.mqx')].map((el) => marquee(el, { speed: el.classList.contains('rev') ? 46 : 54, rev: el.classList.contains('rev') }));
+  return () => offs.forEach((f) => f && f());
 }
 
 // Velocity marquee
-export function marquee(el, { speed = 60 } = {}) {
+export function marquee(el, { speed = 60, rev = false } = {}) {
+  if (!el || el._mq) return null;
+  el._mq = true;
   const track = el.querySelector('.mq-track');
   track.innerHTML += track.innerHTML;
-  track.querySelectorAll('.mq-item').forEach((it, i, all) => i >= all.length / 2 && it.setAttribute('aria-hidden', 'true'));
-  if (env.reduced) return;
-  let x = 0, dir = -1, v = 0, slow = 1, visible = false, half = 0;
+  const items = [...track.querySelectorAll('.mq-item')], n = items.length / 2;
+  items.forEach((it, i) => i >= n && it.setAttribute('aria-hidden', 'true'));
+  // Hover: the word under the pointer thickens (its twin in the copied half too, so the loop never jumps)
+  // and everything after it is pushed to the right by the wider word.
+  let hot = -1;
+  const heat = (i) => {
+    if (i === hot) return;
+    if (hot > -1) { items[hot].classList.remove('hot'); items[hot + n].classList.remove('hot'); }
+    hot = i;
+    if (hot > -1) { items[hot].classList.add('hot'); items[hot + n].classList.add('hot'); }
+  };
+  track.addEventListener('pointerover', (e) => { const it = e.target.closest('.mq-item'); if (it) heat(items.indexOf(it) % n); });
+  el.addEventListener('pointerleave', () => heat(-1));
+  if (env.reduced) return () => {};
+  let x = 0, dir = rev ? 1 : -1, v = 0, slow = 1, visible = false, half = 0, lastX = null;
   const measure = () => (half = track.scrollWidth / 2);
   measure();
   const ro = new ResizeObserver(measure); ro.observe(track);
-  const st = ScrollTrigger.create({ trigger: el, start: 'top bottom', end: 'bottom top', onToggle: (s) => (visible = s.isActive), onUpdate: (s) => { v = Math.min(Math.abs(s.getVelocity()) / 150, 14); dir = s.direction === 1 ? -1 : 1; } });
-  el.addEventListener('pointerenter', () => gsap.to({ s: slow }, { s: .25, duration: .6, onUpdate() { slow = this.targets()[0].s; } }));
-  el.addEventListener('pointerleave', () => gsap.to({ s: slow }, { s: 1, duration: .6, onUpdate() { slow = this.targets()[0].s; } }));
+  const st = ScrollTrigger.create({ trigger: el, start: 'top bottom', end: 'bottom top', onToggle: (s) => (visible = s.isActive), onUpdate: (s) => { v = Math.min(Math.abs(s.getVelocity()) / 150, 14); dir = (s.direction === 1 ? -1 : 1) * (rev ? -1 : 1); } });
+  const ease = (to) => gsap.to({ s: slow }, { s: to, duration: .6, onUpdate() { slow = this.targets()[0].s; } });
+  el.addEventListener('pointerenter', () => ease(.3));
+  el.addEventListener('pointerleave', () => ease(1));
   const tick = (t, dt) => {
     if (!visible || !half) return;
     x += dir * (speed + v * 60) * (dt / 1000) * slow;
     v *= .92;
     if (x <= -half) x += half; if (x > 0) x -= half;
-    track.style.transform = `translate3d(${x}px,0,0)`;
+    const r = Math.round(x * 10) / 10;
+    if (r !== lastX) { track.style.transform = `translate3d(${r}px,0,0)`; lastX = r; }
   };
   gsap.ticker.add(tick);
   return () => { gsap.ticker.remove(tick); ro.disconnect(); st.kill(); };

@@ -1,5 +1,5 @@
 import { HISTORY, TEAM, BUREAUS, SITE, CHARTS } from '../data.js';
-import { env, ph, btn, button, esc, standard, setOdo } from '../fx.js';
+import { env, ph, btn, button, esc, standard, setOdo, mq } from '../fx.js';
 import { dotMap, donut } from '../viz.js';
 import { footer, mountFooter, pageHero, mountZigs, formHandler } from './common.js';
 import { playIntroAll } from './stories.js';
@@ -24,15 +24,16 @@ ${pageHero({ title: 'Owned by<br>its <em>readers</em>', lead: 'Lampblack started
 </section>
 <section class="sec t-paper" data-name="Values">
   <div class="wrap">
-    <div class="sec-head"><h2 class="h-l" data-split data-redact>Four <em>rules</em></h2><p class="body" data-r="up">Written on the wall of the Long Room in 2015. We have broken none of them.</p></div>
+    <div class="sec-head"><h2 class="h-l" data-split data-redact>Four <em>rules</em></h2><p class="body" data-r="up">Written on the wall of the Long Room in 2015. {{We have broken none of them.}}</p></div>
     <div class="values">
-      ${[['Show the documents', 'If a reader cannot check it, we do not publish it. Every story links to its sources.'], ['Ask everyone', 'Every person we name gets every allegation in writing and time to answer.'], ['Stay on it', 'We report back at 3, 6 and 12 months. A story is not finished when it is published.'], ['Owe nobody', 'No advertising, no owner, no funder who sees a story before it runs.']].map(([h, p]) => `<div class="value" data-r="up"><h3 class="h-m">${h}</h3><p class="body">${p}</p></div>`).join('')}
+      ${[['Show the documents', '{{If a reader cannot check it, we do not publish it.}} Every story links to its sources.'], ['Ask everyone', 'Every person we name gets **every allegation in writing** and time to answer.'], ['Stay on it', 'We report back at 3, 6 and 12 months. {{A story is not finished when it is published.}}'], ['Owe nobody', '**No advertising, no owner**, {{no funder who sees a story before it runs}}.']].map(([h, p]) => `<div class="value" data-r="up"><h3 class="h-m">${h}</h3><p class="body">${p}</p></div>`).join('')}
     </div>
   </div>
+  <div class="mq-gap">${mq(['Show the documents', 13, 'Ask everyone', 3, 'Stay on it', 5, 'Owe nobody', 23], { rev: true })}</div>
 </section>
 <section class="sec t-steel" data-name="Money">
   <div class="wrap tip-grid">
-    <div class="tip-left"><h2 class="h-m" data-split data-redact>Where the <em>money</em> comes from</h2><p class="lead" style="margin-top:24px" data-r="up">Our accounts are published every June. Last year's income was £4.9m.</p></div>
+    <div class="tip-left"><h2 class="h-m" data-split data-redact>Where the <em>money</em> comes from</h2><p class="lead" style="margin-top:24px" data-r="up">Our accounts are published every June. Last year's income was {{£4.9m}}.</p></div>
     <div class="tip-form chart" id="ab-donut" data-title="Income by source"><h3>Income by source, 2025</h3></div>
   </div>
 </section>
@@ -75,9 +76,10 @@ ${pageHero({ title: 'The <em>newsroom</em>', lead: 'Reporters, editors, analysts
   <div class="wrap team-grid">
     ${TEAM.map(([n, r, p], i) => `<article class="member" data-r="up"><div class="tilt" data-cursor="Hello">${ph(p, '4/5', '', 'data-par="6"')}</div><h3 class="h-s">${n}</h3><p>${r}</p></article>`).join('')}
   </div>
+  <div class="mq-gap">${mq(['Reporters', 3, 'Editors', 5, 'Data', 35, 'Camera', 19, 'Sound', 15, 'Lawyer', 34], { label: 'Who works here' })}</div>
 </section>
 <section class="sec t-ink" data-name="Jobs">
-  <div class="wrap sec-head" style="margin:0"><h2 class="h-l" data-split data-redact>We are <em>hiring</em></h2><div class="body" data-r="up"><p>Two openings: a data reporter for the Bristol desk and a producer for the documentary unit. Applications close 23 January 2027.</p>${btn('#/contact', 'Ask about the roles')}</div></div>
+  <div class="wrap sec-head" style="margin:0"><h2 class="h-l" data-split data-redact>We are <em>hiring</em></h2><div class="body" data-r="up"><p>Two openings: a data reporter for the Bristol desk and a producer for the documentary unit. {{Applications close 23 January 2027.}}</p>${btn('#/contact', 'Ask about the roles')}</div></div>
 </section>
 ${footer(null)}`;
   return {
@@ -106,7 +108,7 @@ ${pageHero({ title: 'Get in <em>touch</em>', lead: 'For tips, use the secure for
       <div class="field"><label for="c-mail">Email</label><input id="c-mail" type="email" required autocomplete="email" aria-describedby="c-mail-err"><span class="err" id="c-mail-err"></span></div>
       <div class="field"><label for="c-msg">Message</label><textarea id="c-msg" required minlength="20" aria-describedby="c-msg-err"></textarea><span class="err" id="c-msg-err"></span></div>
       <div class="form-actions">${button('Send message', '', 'type="submit"')}</div>
-      <div class="form-done" role="status"><h3 class="h-m">Message sent</h3><p class="lead">A person on the desk will reply within two working days.</p></div>
+      <div class="form-done" role="status"><h3 class="h-m">Message sent</h3><p class="lead">A person on the desk will reply **within two working days**.</p></div>
     </form>
     <div class="cside">
       <div data-r="up"><span class="label mute">Desk</span><a class="big link" href="#/contact">${SITE.email}</a></div>
@@ -116,6 +118,7 @@ ${pageHero({ title: 'Get in <em>touch</em>', lead: 'For tips, use the secure for
       <div data-r="clipUp" data-par="6">${ph(P(24), '3/2')}</div>
     </div>
   </div>
+  <div class="mq-gap">${mq(['Tell us what you know', 24, 'Nobody sees your name', 7, 'A person reads every message', 1], {})}</div>
 </section>
 <section class="sec t-ink" data-name="Desks">
   <div class="wrap"><div class="sec-head"><h2 class="h-m" data-split data-redact>Our other <em>desks</em></h2></div>

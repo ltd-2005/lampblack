@@ -1,6 +1,6 @@
 // Boot: loader, smooth scroll, router, menu, cursor, clock.
 import { primePhotos } from './photoload.js';
-import { env, zig, lineField, ARROW, ph, esc } from './fx.js';
+import { env, zig, lineField, ARROW, ph, esc, rich, plain, emphasis, mountMarquees } from './fx.js';
 import { NAV, SITE } from './data.js';
 import { routes } from './pages/index.js';
 
@@ -227,7 +227,7 @@ const tear = (() => {
 })();
 gsap.set([ptA, ptB], { clipPath: tear });
 
-let current = null, ctx = null, cleanup = null, busy = false, navCount = 0;
+let current = null, ctx = null, cleanup = null, mqOff = null, busy = false, navCount = 0;
 
 function match(hash) {
   const path = (hash || '').replace(/^#\/?/, '').replace(/\/$/, '');
@@ -243,18 +243,20 @@ function mount(hash) {
   const { route, params } = match(hash);
   if (ctx) { ctx.revert(); ctx = null; }
   if (cleanup) { try { cleanup(); } catch (e) {} cleanup = null; }
+  if (mqOff) { mqOff(); mqOff = null; }
   ScrollTrigger.getAll().forEach((t) => t.kill());
   const page = route.page(params);
-  document.title = page.title ? `${page.title} | Lampblack` : 'Lampblack | Investigative newsroom, Bristol';
-  const md = document.querySelector('meta[name="description"]'); if (page.description) md.setAttribute('content', page.description);
-  app.innerHTML = page.html;
+  document.title = page.title ? `${plain(page.title)} | Lampblack` : 'Lampblack | Investigative newsroom, Bristol';
+  const md = document.querySelector('meta[name="description"]'); if (page.description) md.setAttribute('content', plain(page.description));
+  app.innerHTML = rich(page.html);
   scroller.top();
   spyName = ''; setSpy(page.label || 'Lampblack');
-  ctx = gsap.context(() => { const c = page.mount && page.mount(app); if (typeof c === 'function') cleanup = c; }, app);
+  ctx = gsap.context(() => { const c = page.mount && page.mount(app); if (typeof c === 'function') cleanup = c; mqOff = mountMarquees(app); }, app);
   // section spy
   app.querySelectorAll('[data-name]').forEach((s) => ScrollTrigger.create({ trigger: s, start: 'top 50%', end: 'bottom 50%', onToggle: (st) => st.isActive && setSpy(s.dataset.name) }));
   ScrollTrigger.refresh();
   primePhotos();
+  emphasis(app);
   current = { route, page };
   return page;
 }

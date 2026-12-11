@@ -1,5 +1,5 @@
 import { SERVICES, STORIES } from '../data.js';
-import { env, ph, btn, button, esc, standard, CHECK, ARROW } from '../fx.js';
+import { env, ph, btn, button, esc, standard, CHECK, ARROW, mq } from '../fx.js';
 import { footer, mountFooter, pageHero, mountZigs, floatPreview, formHandler, arrowSq } from './common.js';
 import { playIntroAll } from './stories.js';
 const { gsap, ScrollTrigger } = window;
@@ -13,7 +13,8 @@ ${pageHero({ title: 'Services', lead: 'The skills behind our investigations, ava
   </div>
 </section>
 <section class="sec t-ink" data-name="Start">
-  <div class="wrap sec-head" style="margin:0"><h2 class="h-l" data-split data-redact>Not sure <em>which</em>?</h2><div class="body" data-r="up"><p>Tell us what you are trying to find out. We will reply within two working days with a plan and a price.</p>${btn('#/contact', 'Start an enquiry')}</div></div>
+  <div class="wrap sec-head" style="margin:0"><h2 class="h-l" data-split data-redact>Not sure <em>which</em>?</h2><div class="body" data-r="up"><p>Tell us what you are trying to find out. We will reply within two working days with {{a plan and a price}}.</p>${btn('#/contact', 'Start an enquiry')}</div></div>
+  <div class="mq-gap">${mq(SERVICES.flatMap((s) => [s.title.replace('Training: ', ''), s.ph[3]]), { label: 'Our services' })}</div>
 </section>
 ${footer(null)}`;
   return { title: 'Services', label: 'Services', html, description: 'Documentary production, verification, data, archive licensing and training from Lampblack.', mount(root) { mountZigs(root); const c = floatPreview(root.querySelector('.svc-list'), SERVICES.map((s) => ph(s.ph, 'auto'))); standard(root); const f = mountFooter(root); return () => { c && c(); f && f(); }; }, intro: playIntroAll };
@@ -36,7 +37,7 @@ ${pageHero({ title: esc(s.title), lead: esc(s.short), meta: [['From', esc(s.tier
   <ol class="psteps" style="padding:0">${s.steps.map((x) => `<li data-r="up" data-stagger><span>${esc(x)}</span></li>`).join('')}</ol></div>
 </section>
 <section class="sec t-paper" data-name="Prices">
-  <div class="wrap"><div class="sec-head"><h2 class="h-m" data-split data-redact>Prices</h2><p class="body" data-r="up">Prices exclude VAT. Charities and student projects get 30% off.</p></div>
+  <div class="wrap"><div class="sec-head"><h2 class="h-m" data-split data-redact>Prices</h2><p class="body" data-r="up">Prices exclude VAT. {{Charities and student projects get 30% off.}}</p></div>
   <table class="tiers"><tbody>${s.tiers.map(([a, b, c]) => `<tr data-r="up" data-stagger><th scope="row">${a}</th><td class="mute">${b}</td><td>${c}</td></tr>`).join('')}</tbody></table></div>
 </section>
 <section class="sec t-ink" data-name="Questions">
@@ -57,6 +58,7 @@ ${pageHero({ title: esc(s.title), lead: esc(s.short), meta: [['From', esc(s.tier
 </section>
 <section class="sec t-paper" data-name="More services">
   <div class="wrap"><ul class="svc-list">${others.map((o, k) => `<li><a href="#/services/${o.slug}" data-pi="${k}"><span class="num" style="font-size:30px">${String(SERVICES.indexOf(o) + 1).padStart(2, '0')}</span><span class="h-m">${esc(o.title)}</span><span class="mute">${esc(o.short)}</span>${arrowSq}</a></li>`).join('')}</ul></div>
+  <div class="mq-gap">${mq(s.steps.flatMap((st, k) => [st, [19, 34, 35, 13, 4, 3][k % 6]]), { rev: true, label: 'How it works: ' + s.steps.join(', ') })}</div>
 </section>
 ${footer(null)}`;
   return {
