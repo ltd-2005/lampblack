@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lampblack | Investigative newsroom, Bristol</title>
+<meta name="claude:search" content="Website for Lampblack, a fictional independent investigative newsroom. A multi-page site with a four-second loader, scroll-driven section wipes, animated charts, a dot map of bureaus and a money-flow diagram. Dark ink, newsprint and highlighter-yellow palette with tall condensed headlines.">
+<meta name="description" content="Lampblack is an independent investigative newsroom in Bristol. Investigations, documentaries and data, with the documents published alongside every story.">
+<meta name="theme-color" content="#101317">
+<meta name="color-scheme" content="dark light">
+<meta property="og:title" content="Lampblack">
+<meta property="og:description" content="Independent investigations, documentaries and data from Bristol since 2009.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/text.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/main.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<a class="skip" href="#app">Skip to content</a>
+
+<!-- Loader: plays for four seconds on every load -->
+<div class="loader" id="loader" aria-hidden="true">
+  <canvas class="loader-lines"></canvas>
+  <div class="loader-mark">
+    <div class="loader-word" aria-label="Lampblack"></div>
+    <div class="loader-count"><span class="loader-num">000</span><span class="loader-bar"><i></i></span></div>
+  </div>
+  <div class="loader-panel lp-a"></div>
+  <div class="loader-panel lp-b"><svg class="zig" preserveAspectRatio="none"></svg></div>
+</div>
+
+<!-- Left rail -->
+<header class="rail" id="rail">
+  <a class="rail-logo" href="#/" aria-label="Lampblack home" data-cursor-mini>
+    <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="3" width="34" height="34" fill="none" stroke="currentColor" stroke-width="3"/><rect x="9" y="12" width="22" height="5" fill="currentColor"/><rect x="9" y="21" width="15" height="5" fill="currentColor"/><rect x="9" y="30" width="2" height="0"/></svg>
+    <span>Lamp<br>black</span>
+  </a>
+  <button class="rail-menu" id="menuBtn" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><i></i><i></i></button>
+  <div class="rail-progress" aria-hidden="true"><i></i></div>
+  <div class="rail-section" aria-live="polite"><span>Lampblack</span></div>
+</header>
+
+<div class="edge-clock" aria-hidden="true"><span class="clock-time">--:--</span><span>Bristol</span></div>
+
+<!-- Menu -->
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Site menu" hidden>
+  <div class="menu-left">
+    <nav class="menu-nav" aria-label="Main"></nav>
+    <div class="menu-meta">
+      <a href="#/contact" class="menu-tip">Send us a tip</a>
+      <div class="menu-socials"></div>
+    </div>
+    <svg class="zig menu-zig" preserveAspectRatio="none" aria-hidden="true"></svg>
+  </div>
+  <div class="menu-right" aria-hidden="true"><div class="menu-pics"></div></div>
+</div>
+
+<!-- Page transition -->
+<div class="pt" id="pt" aria-hidden="true">
+  <div class="pt-sheet pt-a"></div>
+  <div class="pt-sheet pt-b"><div class="pt-name"></div></div>
+</div>
+
+<!-- Cursor -->
+<div class="cursor" aria-hidden="true"><div class="cursor-dot"></div><div class="cursor-disc"><span></span></div></div>
+
+<main id="app" tabindex="-1"></main>
+<div class="sr-only" id="announcer" aria-live="polite"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<noscript><style>.loader,.cursor{display:none}</style><p style="padding:120px 40px;font:18px sans-serif;color:#e3e1d9">Lampblack is an independent investigative newsroom in Bristol. Turn on JavaScript to read the site, or email desk@lampblack.news.</p></noscript>
+
+<script src="js/vendor/gsap.min.js"></script>
+<script src="js/vendor/ScrollTrigger.min.js"></script>
+<script src="js/vendor/SplitText.min.js"></script>
+<script src="js/vendor/Flip.min.js"></script>
+<script src="js/vendor/Draggable.min.js"></script>
+<script src="js/vendor/InertiaPlugin.min.js"></script>
+<script src="js/vendor/CustomEase.min.js"></script>
+<script src="js/vendor/lenis.min.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
