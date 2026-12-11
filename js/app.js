@@ -30,6 +30,33 @@ export const scroller = {
 };
 window.__scroller = scroller;
 
+// Links and photos never start the browser's own drag-and-drop, which would cancel the carousel and board drags
+document.addEventListener('dragstart', (e) => { if (e.target.closest && e.target.closest('a, img, .ph, [data-cursor]')) e.preventDefault(); });
+
+// ---------- Scrollbar: always there, so nothing shifts when the page locks for a menu or a transition ----------
+(() => {
+  const sb = document.createElement('div'); sb.className = 'sbar'; sb.setAttribute('aria-hidden', 'true'); sb.innerHTML = '<i></i>';
+  document.body.appendChild(sb);
+  const th = sb.firstChild, root = document.documentElement;
+  let docH = 1, vh = 1, lastT = -1, lastH = -1, drag = null;
+  const measure = () => { docH = root.scrollHeight; vh = innerHeight; };
+  new ResizeObserver(measure).observe(document.body); addEventListener('resize', measure); measure();
+  const pos = () => (lenis ? lenis.scroll : scrollY);
+  const geo = () => { const h = Math.max(48, vh * vh / docH), max = Math.max(1, docH - vh); return { h, max, room: Math.max(1, vh - h) }; };
+  gsap.ticker.add(() => {
+    const { h, max, room } = geo();
+    const t = Math.round(Math.min(1, Math.max(0, pos() / max)) * room);
+    if (h !== lastH) { th.style.height = h + 'px'; lastH = h; }
+    if (t !== lastT) { th.style.transform = `translate3d(0,${t}px,0)`; lastT = t; }
+  });
+  const go = (y) => { if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else scrollTo(0, y); };
+  th.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); th.setPointerCapture(e.pointerId); drag = { y: e.clientY, s: pos() }; sb.classList.add('drag'); });
+  th.addEventListener('pointermove', (e) => { if (!drag || (lenis && lenis.isStopped)) return; const { max, room } = geo(); go(Math.min(max, Math.max(0, drag.s + (e.clientY - drag.y) * max / room))); });
+  const end = () => { drag = null; sb.classList.remove('drag'); };
+  th.addEventListener('pointerup', end); th.addEventListener('pointercancel', end);
+  sb.addEventListener('pointerdown', (e) => { if (e.target !== sb || (lenis && lenis.isStopped)) return; const { h, max, room } = geo(); scroller.to(Math.min(max, Math.max(0, (e.clientY - h / 2) / room * max))); });
+})();
+
 // ---------- Grain (baked once) ----------
 (() => {
   const c = document.createElement('canvas'); c.width = c.height = 180;
