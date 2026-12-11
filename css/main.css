@@ -17,6 +17,13 @@ html{-webkit-text-size-adjust:100%;background:var(--ink);overflow-x:clip}
 html.lenis,html.lenis body{height:auto}
 .lenis.lenis-smooth{scroll-behavior:auto!important}
 .lenis.lenis-stopped{overflow:hidden}
+/* The browser's own scrollbar is hidden everywhere and replaced by .sbar, which never disappears,
+   so locking the page for the menu or a page transition can't change its width */
+html{scrollbar-width:none}
+html::-webkit-scrollbar{display:none;width:0}
+.sbar{position:fixed;top:0;right:0;bottom:0;width:10px;z-index:96;cursor:pointer}
+.sbar i{position:absolute;top:0;right:2px;width:4px;border-radius:2px;background:#e3e1d9;mix-blend-mode:difference;opacity:.55;transition:width .2s,opacity .2s,right .2s}
+.sbar:hover i,.sbar.drag i{width:6px;right:2px;opacity:.9}
 body{margin:0;background:var(--bg);color:var(--fg);font:400 17px/1.6 var(--ft);font-feature-settings:"ss01","tnum" 0;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 body.is-loading{overflow:hidden}
 img,svg,canvas{display:block;max-width:100%}
@@ -101,7 +108,7 @@ main{display:block;outline:none;position:relative}
 
 /* Rail */
 .rail{position:fixed;left:14px;top:14px;bottom:14px;width:calc(var(--rail) - 22px);z-index:60;background:var(--ink);color:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:14px 0;box-shadow:inset 0 0 0 1px rgba(227,225,217,.1)}
-.rail-logo{display:flex;flex-direction:column;align-items:center;gap:6px;font:900 11px/.82 var(--fd);text-transform:uppercase;text-align:center;letter-spacing:.02em}
+.rail-logo{will-change:transform;transform:translateZ(0);-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;align-items:center;gap:6px;font:900 11px/.82 var(--fd);text-transform:uppercase;text-align:center;letter-spacing:.02em}
 .rail-logo svg{width:28px;height:28px}
 .rail-menu{width:40px;height:40px;display:grid;place-content:center;gap:6px;position:relative}
 .rail-menu i{display:block;width:22px;height:3px;background:currentColor;transition:transform .5s var(--e-arch)}
@@ -197,7 +204,7 @@ body.menu-open .rail-menu i:last-child{transform:translateY(-4.5px) rotate(-45de
 .hero-foot{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gut);align-items:end}
 .hero-foot .lead{grid-column:1/span 5}
 .hero-ctas{grid-column:7/span 6;display:flex;gap:14px;justify-content:flex-end;flex-wrap:wrap}
-.hero-hint{position:absolute;right:calc(var(--m) + 40px);top:clamp(24px,5vh,52px);z-index:3;color:var(--mute);max-width:18ch;text-align:right}
+.hero-hint{position:absolute;right:calc(var(--m) + 40px);top:clamp(24px,5vh,52px);z-index:3;color:var(--paper);max-width:22ch;text-align:right;background:var(--ink);padding:8px 10px 7px;box-shadow:0 0 0 1px rgba(227,225,217,.14)}
 
 .reel{padding:0;height:100svh}
 .reel-stage{position:relative;height:100svh;overflow:hidden;display:grid;place-items:center}
@@ -520,7 +527,7 @@ body.menu-open .rail-menu i:last-child{transform:translateY(-4.5px) rotate(-45de
 .ev-item{position:absolute;width:clamp(200px,20vw,320px);box-shadow:0 20px 40px rgba(0,0,0,.35);background:var(--paper)}
 .ev-item .ph{--r:4/5}
 .ev-item figcaption{padding:10px 12px;color:var(--ink);font:700 12.5px/1.3 var(--ft);letter-spacing:.04em;text-transform:uppercase}
-.tline{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(200px,1fr);gap:var(--gut);padding-top:40px;overflow-x:auto;scrollbar-width:none}
+.tline{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--gut);padding-top:40px;overflow-x:auto;scrollbar-width:none}
 .tline::before{content:"";position:absolute;left:0;right:0;top:12px;height:2px;background:var(--line)}
 .tline .tl-fill{position:absolute;left:0;right:0;top:12px;height:2px;background:var(--fg);transform-origin:left;transform:scaleX(0)}
 .tline li{list-style:none;position:relative}
@@ -674,6 +681,7 @@ body.menu-open .rail-menu i:last-child{transform:translateY(-4.5px) rotate(-45de
 
 /* ===== Responsive ===== */
 @media (max-width:1023px){
+  .tline{grid-auto-columns:minmax(170px,1fr)}
   :root{--rail:0px}
   .rail{left:0;right:0;top:0;bottom:auto;width:auto;height:60px;flex-direction:row;padding:0 16px;box-shadow:none}
   .rail-logo{flex-direction:row;gap:10px}
@@ -766,4 +774,5 @@ body.menu-open .rail-menu i:last-child{transform:translateY(-4.5px) rotate(-45de
 .has-img .ph-in{background:var(--lq) center/cover no-repeat,var(--a)}
 .has-img .ph-in::before,.has-img .ph-in::after,.has-img .ph-cap{display:none}
 .ph-in picture{position:absolute;inset:0}
+.ph img{-webkit-user-drag:none;user-select:none;pointer-events:none}
 .ba .after .ph-cap{left:auto;right:14px;justify-content:flex-end}

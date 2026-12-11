@@ -25,7 +25,7 @@ export function ph(p, ratio = '3/2', cls = '', attrs = '') {
   // and a 32 px preview fills the frame until then.
   const base = `img/${n}-${PHOTOS[n - 1].slug}-`;
   const set = (ext) => m.w.map((w) => `${base}${w}.${ext} ${w}w`).join(', ');
-  return `<div class="ph has-img ${cls}" style="--a:${a};--b:${b};--r:${ratio};--lq:url(${m.lq})" role="img" aria-label="${esc(label)}" ${attrs}><div class="ph-in"><picture><source type="image/avif" data-srcset="${set('avif')}"><img data-srcset="${set('webp')}" alt="" decoding="async" width="${m.w[m.w.length - 1]}" height="${Math.round(m.w[m.w.length - 1] / m.r)}"></picture></div></div>`;
+  return `<div class="ph has-img ${cls}" style="--a:${a};--b:${b};--r:${ratio};--lq:url(${m.lq})" role="img" aria-label="${esc(label)}" ${attrs}><div class="ph-in"><picture><source type="image/avif" data-srcset="${set('avif')}"><img data-srcset="${set('webp')}" alt="" draggable="false" decoding="async" width="${m.w[m.w.length - 1]}" height="${Math.round(m.w[m.w.length - 1] / m.r)}"></picture></div></div>`;
 }
 
 export function btn(href, label, cls = '', extra = '') {

@@ -296,11 +296,23 @@ function reelScene(S) {
   const tl = gsap.timeline({ scrollTrigger: { trigger: stage, start: 'top top', end: () => '+=' + innerHeight * 1.6, pin: true, scrub: .8 } });
   tl.fromTo(frame, { clipPath: () => `inset(${small().y}% ${small().x}% ${small().y}% ${small().x}%)` }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'power2.in', duration: 1 })
     .fromTo(inn, { scale: 1.35 }, { scale: 1, ease: 'none', duration: 1 }, 0)
-    .fromTo(L, { x: 0, y: 0 }, env.wide ? { x: () => -innerWidth * .55, ease: 'power2.in', duration: 1 } : { y: () => -innerHeight * .3, ease: 'power2.in', duration: 1 }, 0)
-    .fromTo(R, { x: 0, y: 0 }, env.wide ? { x: () => innerWidth * .55, ease: 'power2.in', duration: 1 } : { y: () => innerHeight * .3, ease: 'power2.in', duration: 1 }, 0)
+    // words drift outward and fade as the frame opens, so they never slide under the rail or off the screen
+    .fromTo(L, { x: 0, y: 0, autoAlpha: 1 }, env.wide ? { x: () => -innerWidth * .12, autoAlpha: 0, ease: 'power2.in', duration: .7 } : { y: () => -innerHeight * .12, autoAlpha: 0, ease: 'power2.in', duration: .7 }, 0)
+    .fromTo(R, { x: 0, y: 0, autoAlpha: 1 }, env.wide ? { x: () => innerWidth * .12, autoAlpha: 0, ease: 'power2.in', duration: .7 } : { y: () => innerHeight * .12, autoAlpha: 0, ease: 'power2.in', duration: .7 }, 0)
     .fromTo(cap, { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: .25, stagger: .05 }, .8);
   // words sit beside the small frame at rest
-  const place = () => { const w = innerWidth * (1 - small().x * 2 / 100) / 2; S.style.setProperty('--rw', (w + 24) + 'px'); };
+  const place = () => {
+    const w = innerWidth * (1 - small().x * 2 / 100) / 2; S.style.setProperty('--rw', (w + 24) + 'px');
+    if (!env.wide) { L.style.fontSize = R.style.fontSize = ''; return; }
+    // fit both words to the space beside the frame: the left one must clear the rail
+    L.style.fontSize = R.style.fontSize = '';
+    const cs = getComputedStyle(document.documentElement);
+    const rail = parseFloat(cs.getPropertyValue('--rail')) || 0, m = Math.max(innerWidth * .04, 20);
+    const room = Math.min(innerWidth / 2 - w - 24 - rail - m, innerWidth / 2 - w - 24 - m - 40);
+    const fs = parseFloat(getComputedStyle(L).fontSize), lw = L.getBoundingClientRect().width, rw = R.getBoundingClientRect().width;
+    const k = Math.min(1, room / Math.max(lw, rw));
+    L.style.fontSize = R.style.fontSize = (fs * k).toFixed(1) + 'px';
+  };
   place(); addEventListener('resize', place);
   return () => removeEventListener('resize', place);
 }
@@ -442,6 +454,7 @@ function loopScene(S) {
     go(st - dx / (loop.clientWidth * .4));
   });
   loop.addEventListener('pointerup', () => { go(Math.round(target - vx * 1.2)); });
+  loop.addEventListener('pointercancel', () => { go(Math.round(target)); });
   loop.addEventListener('click', (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); } }, true);
   let wheelT = 0;
   loop.addEventListener('wheel', (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 4) { e.preventDefault(); const now = performance.now(); if (now - wheelT > 380) { wheelT = now; go(Math.round(target) + Math.sign(e.deltaX)); } } }, { passive: false });
