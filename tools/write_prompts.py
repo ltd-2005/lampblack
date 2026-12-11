@@ -298,15 +298,15 @@ People appear in {len(PEOPLE_N)} of the 40 photos (numbers {', '.join(map(str, P
 
 ## File names
 
-Every file is named with its prompt number first, then a short name taken from its caption: photo 18 is `18-fishing-boats-in-a-cornish-harbour.jpg`. Numbers run 1 to 40 with no gaps, in the same order as this file, and photos of the same place sit together in the order you should make them, so you can tick them off as you go. The full list is in the table below and in `js/photos.js`.
+Every file is named with its prompt number first, then a short name taken from its caption: photo 18 is `18-fishing-boats-in-a-cornish-harbour.jpg` as an original. Numbers run 1 to 40 with no gaps, in the same order as this file, and photos of the same place sit together in the order you should make them, so you can tick them off as you go. The full list is in the table below and in `js/photos.js`.
 
 You don't have to rename anything by hand. Save each generated picture with its number at the front (for example `18.png` or `018-final.webp`) in any folder and run:
 
 ```
-python3 tools/prep_photos.py path/to/that/folder
+python3 tools/build_photos.py path/to/that/folder --gemini
 ```
 
-The script reads the leading number (or, failing that, the short name), trims any plain border the generator added, scales the long edge to 2400 px and saves the right JPG into `img/`. Numbered and plain names both work. Any photo not yet made keeps showing its tinted block and caption on the site, so you can add them a few at a time.
+The script reads the leading number (or, failing that, the short name), removes the Gemini sparkle (`--gemini`), trims any plain border the generator added and writes AVIF and WebP versions in four widths into `img/`. Numbered and plain names both work. Any photo not yet made keeps showing its tinted block and caption on the site, so you can add them a few at a time.
 
 ## How to get a consistent set
 

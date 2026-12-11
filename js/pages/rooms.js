@@ -2,6 +2,7 @@ import { ROOMS } from '../data.js';
 import { env, ph, btn, button, esc, standard } from '../fx.js';
 import { footer, mountFooter, pageHero, mountZigs, formHandler, holdLink, holdRing } from './common.js';
 import { playIntroAll } from './stories.js';
+import { startPhoto } from '../photoload.js';
 const { gsap, ScrollTrigger } = window;
 
 export function roomsIndex() {
@@ -124,7 +125,7 @@ ${footer(null)}`;
       // lightbox
       const lb = root.querySelector('.lightbox'), stage = lb.querySelector('.lb-stage');
       let cur = 0, opener = null;
-      const show = (k, d = 1) => { cur = (k + gallery.length) % gallery.length; stage.innerHTML = ph(gallery[cur], '16/10'); gsap.fromTo(stage.firstChild, { clipPath: d > 0 ? 'inset(0% 0% 0% 100%)' : 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: env.reduced ? .01 : .8, ease: 'arch' }); };
+      const show = (k, d = 1) => { cur = (k + gallery.length) % gallery.length; stage.innerHTML = ph(gallery[cur], '16/10'); const li = stage.querySelector('img[data-srcset]'); if (li) startPhoto(li); gsap.fromTo(stage.firstChild, { clipPath: d > 0 ? 'inset(0% 0% 0% 100%)' : 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: env.reduced ? .01 : .8, ease: 'arch' }); };
       const close = () => { lb.hidden = true; window.__scroller.start(); opener && opener.focus(); };
       root.querySelectorAll('.gal button').forEach((b) => b.addEventListener('click', () => { opener = b; lb.hidden = false; window.__scroller.stop(); show(+b.dataset.k); lb.querySelector('.lb-close').focus(); }));
       lb.querySelector('.lb-close').addEventListener('click', close);

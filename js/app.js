@@ -1,4 +1,5 @@
 // Boot: loader, smooth scroll, router, menu, cursor, clock.
+import { primePhotos } from './photoload.js';
 import { env, zig, lineField, ARROW, ph, esc } from './fx.js';
 import { NAV, SITE } from './data.js';
 import { routes } from './pages/index.js';
@@ -226,6 +227,7 @@ function mount(hash) {
   // section spy
   app.querySelectorAll('[data-name]').forEach((s) => ScrollTrigger.create({ trigger: s, start: 'top 50%', end: 'bottom 50%', onToggle: (st) => st.isActive && setSpy(s.dataset.name) }));
   ScrollTrigger.refresh();
+  primePhotos();
   current = { route, page };
   return page;
 }

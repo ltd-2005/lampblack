@@ -1,5 +1,6 @@
-// The 40 photos the site uses. Each file lives in img/ as "<number>-<slug>.jpg".
-// Until a file is there, its slot shows a tinted block with the caption.
+// The 40 photos the site uses. tools/build_photos.py turns each original into
+// img/<number>-<slug>-<width>.avif/.webp and records it in js/photo-meta.js.
+// A photo with no entry there shows a tinted block with its caption instead.
 // Prompts for every photo: docs/image-prompts.md (same numbers, same captions).
 const LIST = [
   [1, 'the-long-room-today', 'The Long Room today, desk lamps on', '#4c4a45', '#151412'],
@@ -44,7 +45,7 @@ const LIST = [
   [40, 'pub-back-room-with-laptops-open', 'Pub back room, laptops open', '#5e5246', '#1b1713'],
 ];
 
-export const PHOTOS = LIST.map(([n, slug, label, a, b]) => ({ n, file: `img/${n}-${slug}.jpg`, label, a, b }));
+export const PHOTOS = LIST.map(([n, slug, label, a, b]) => ({ n, slug, label, a, b }));
 
-// P(7) gives the placeholder array that ph() takes: [caption, top tint, bottom tint, file]
-export const P = (n) => { const p = PHOTOS[n - 1]; return [p.label, p.a, p.b, p.file]; };
+// P(7) gives the array that ph() takes: [caption, top tint, bottom tint, photo number]
+export const P = (n) => { const p = PHOTOS[n - 1]; return [p.label, p.a, p.b, n]; };

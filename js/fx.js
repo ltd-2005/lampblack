@@ -1,5 +1,7 @@
 // Shared helpers: environment, placeholders, reveals, wipes, pointer effects.
 const { gsap, ScrollTrigger, SplitText } = window;
+import { META } from './photo-meta.js';
+import { PHOTOS } from './photos.js';
 
 export const env = {
   reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -16,10 +18,14 @@ export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '
 
 // Placeholder image: [label, top, bottom]
 export function ph(p, ratio = '3/2', cls = '', attrs = '') {
-  const [label, a, b, src] = p;
-  // With a file path (4th item) the photo fades in over the tint; if the file is missing the tinted block and caption stay
-  const img = src ? `<img src="${src}" alt="" loading="lazy" decoding="async" onload="this.classList.add('in');this.closest('.ph').classList.add('loaded')" onerror="this.remove()">` : '';
-  return `<div class="ph${src ? ' has-img' : ''} ${cls}" style="--a:${a};--b:${b};--r:${ratio}" role="img" aria-label="${esc(label)}" ${attrs}><div class="ph-in">${img}</div><div class="ph-cap">${esc(label)}</div></div>`;
+  const [label, a, b, n] = p;
+  const m = n && META[n];
+  if (!m) return `<div class="ph ${cls}" style="--a:${a};--b:${b};--r:${ratio}" role="img" aria-label="${esc(label)}" ${attrs}><div class="ph-in"></div><div class="ph-cap">${esc(label)}</div></div>`;
+  // Photo n of 40: AVIF with a WebP fallback in four widths. Nothing downloads until photoload.js starts it,
+  // and a 32 px preview fills the frame until then.
+  const base = `img/${n}-${PHOTOS[n - 1].slug}-`;
+  const set = (ext) => m.w.map((w) => `${base}${w}.${ext} ${w}w`).join(', ');
+  return `<div class="ph has-img ${cls}" style="--a:${a};--b:${b};--r:${ratio};--lq:url(${m.lq})" role="img" aria-label="${esc(label)}" ${attrs}><div class="ph-in"><picture><source type="image/avif" data-srcset="${set('avif')}"><img data-srcset="${set('webp')}" alt="" decoding="async" width="${m.w[m.w.length - 1]}" height="${Math.round(m.w[m.w.length - 1] / m.r)}"></picture></div></div>`;
 }
 
 export function btn(href, label, cls = '', extra = '') {

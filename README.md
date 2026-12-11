@@ -19,7 +19,7 @@ Any static server works, for example `python3 -m http.server 8080` in this folde
 ## Where things live
 
 - `js/data.js`: all copy and data (stories, tales, services, rooms, team, charts, bureaus).
-- `js/photos.js`: the 40 photos, their captions and tints. `docs/image-prompts.md` has the prompts.
+- `js/photos.js`: the 40 photos, their captions and tints. `js/photo-meta.js`: their widths and previews. `js/photoload.js`: loads them ahead of the scroll. `docs/image-prompts.md` has the prompts.
 - `js/pages/`: one file per page type. `home.js` holds the 17 home sections.
 - `js/fx.js`: reveals, section wipes, odometers, marquee, magnetic buttons, placeholders.
 - `js/viz.js`: bar, line, donut and waffle charts, the dot map, the tale maps and the money-flow diagram.
@@ -30,18 +30,20 @@ Any static server works, for example `python3 -m http.server 8080` in this folde
 
 ## Photos
 
-The site uses exactly 40 photos, listed in `js/photos.js` and described one by one in `docs/image-prompts.md`, which holds a ready-to-paste generation prompt for each. Every slot on every page points at one of these 40 files, so a shot used in several places only needs making once.
+The site uses exactly 40 photos, listed in `js/photos.js` and described one by one in `docs/image-prompts.md`, which holds the generation prompt for each. Photos of the same place are numbered together (the Long Room is 1 to 7, Studio North 8 to 10, the Vault 11 to 14, the Listening Room 15 to 17, Newlyn 18 to 22, the warehouse outside 23 and 24, Watchet 25 and 26; 27 to 40 stand alone).
 
-Each file is named with its number first: `img/18-fishing-boats-in-a-cornish-harbour.jpg`. The numbers follow the order of the prompts file, 1 to 40 with no gaps, and photos of the same place are numbered together (the Long Room is 1 to 7, Studio North 8 to 10, the Vault 11 to 14, the Listening Room 15 to 17, Newlyn 18 to 22, the warehouse outside 23 and 24, Watchet 25 and 26; 27 to 40 stand alone). Until a file exists its slot shows a tinted block with the caption, so photos can be added a few at a time.
+Each photo is served as AVIF with a WebP fallback in four widths (640, 1024, 1440 and full size), for example `img/18-fishing-boats-in-a-cornish-harbour-1024.avif`. The browser picks the width its frame needs. Each file's quality was picked by measurement: the lowest quality that still scores an SSIM of 0.975 or more against the original, so grainy photos keep their texture. `js/photo-meta.js` holds the widths and a tiny preview that fills each frame until the photo arrives.
 
-To add photos, save the generated pictures with their number at the front (`18.png`, `018-final.webp`) in any folder and run:
+Loading: nothing downloads until `js/photoload.js` starts it. Photos within two screens of the view (in any direction, for the sideways galleries) start at once, under the 4-second loader on first load. The rest of the page follows nearest first, four at a time. Each photo is decoded before it fades in. With Save-Data on, only the near ones load.
+
+To replace or add photos, put the originals in a folder with their number at the front (`18.png`, `018-final.jpg`) and run:
 
 ```
-pip install pillow
-python3 tools/prep_photos.py path/to/folder
+pip install pillow numpy opencv-python-headless
+python3 tools/build_photos.py path/to/folder --gemini
 ```
 
-The script matches each file by its leading number (or by its short name if there is no number), trims a plain border if there is one, scales it to 2400 px on the long edge and saves the JPG into `img/` with the right name.
+`--gemini` removes the Gemini sparkle from the bottom-right corner. Add `--force` to rebuild photos that already exist, or list numbers to build only those. GitHub Pages caches files for ten minutes, so give a replaced photo a new file name if returning visitors must see it at once.
 
 ## Forms
 
