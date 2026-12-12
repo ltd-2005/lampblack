@@ -106,6 +106,18 @@ export function lineField(canvas, { color = 'rgba(227,225,217,.22)', gap = 22, a
 }
 
 // ---------- Text reveals ----------
+// Shrink a heading just enough that its longest unbreakable word fits the box (words never split mid-word,
+// so a long word at the base size would be cut off by the line mask or run off the screen).
+function fitWords(el) {
+  const words = el.querySelectorAll('.sw');
+  if (!words.length) return;
+  el.style.fontSize = '';
+  const avail = el.clientWidth;
+  let need = 0;
+  words.forEach((w) => { need = Math.max(need, w.getBoundingClientRect().width); });
+  if (avail > 0 && need > avail) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * (avail / need) * .97).toFixed(2) + 'px';
+}
+
 export function splitReveal(root) {
   root.querySelectorAll('[data-split]').forEach((el) => {
     const kind = el.dataset.split || 'lines';
@@ -114,12 +126,14 @@ export function splitReveal(root) {
     const intro = el.hasAttribute('data-intro'); // played by page intro, not on scroll
     if (env.reduced) { el.style.visibility = 'visible'; return; }
     SplitText.create(el, {
-      type: kind === 'chars' || el.matches('.h-xl,.h-l,.h-m') ? 'lines,chars' : 'lines',
+      type: kind === 'chars' || el.matches('.h-xl,.h-l,.h-m') ? 'lines,words,chars' : 'lines',
+      wordsClass: 'sw',
       charsClass: 'char',
       mask: 'lines',
       linesClass: 'split-line',
       autoSplit: true,
       onSplit(self) {
+        fitWords(el);
         el.style.visibility = 'visible';
         const tl = gsap.timeline({ paused: intro, delay, scrollTrigger: intro ? null : { trigger: el, start: 'top 88%', once: true } });
         if (kind === 'chars') {
