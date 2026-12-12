@@ -505,6 +505,8 @@ body.menu-open .rail-menu i:last-child{transform:translateY(-4.5px) rotate(-45de
 /* Footer: fixed underneath the page on wide screens (the spacer makes the room), revealed through blinds */
 #app{position:relative;isolation:isolate}
 .foot-space{height:100svh}
+.foot-host{pointer-events:none}
+.foot-host .foot{pointer-events:auto}
 .foot{position:fixed;left:0;right:0;bottom:0;height:100svh;z-index:-1;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;visibility:hidden}
 .foot-host.near .foot{visibility:visible}
 .foot-host.inflow .foot-space{height:0}
