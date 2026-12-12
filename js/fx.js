@@ -114,7 +114,8 @@ export function splitReveal(root) {
     const intro = el.hasAttribute('data-intro'); // played by page intro, not on scroll
     if (env.reduced) { el.style.visibility = 'visible'; return; }
     SplitText.create(el, {
-      type: kind === 'chars' ? 'lines,chars' : 'lines',
+      type: kind === 'chars' || el.matches('.h-xl,.h-l,.h-m') ? 'lines,chars' : 'lines',
+      charsClass: 'char',
       mask: 'lines',
       linesClass: 'split-line',
       autoSplit: true,
