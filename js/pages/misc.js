@@ -86,10 +86,6 @@ ${footer()}`;
     title: 'Team', label: 'Team', html, description: 'The people who work at Lampblack.',
     mount(root) {
       mountZigs(root);
-      if (env.fine && !env.reduced) root.querySelectorAll('.member .tilt').forEach((t) => {
-        t.addEventListener('pointermove', (e) => { const r = t.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; t.style.transform = `rotateY(${x * 14}deg) rotateX(${-y * 14}deg) translateZ(10px)`; });
-        t.addEventListener('pointerleave', () => (t.style.transform = ''));
-      });
       standard(root);
       return mountFooter(root);
     },
