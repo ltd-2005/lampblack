@@ -8,6 +8,7 @@ const { gsap, ScrollTrigger } = window;
 // normal flow.
 const BLINDS = 11;
 // absolute URL: a url() inside a custom property resolves against the stylesheet that uses it, not the page
+const BG = 1.5; // photo is 1.5x the wordmark width, so the drift never runs out of image at either edge
 const FOOT_IMG = new URL('img/23-brick-warehouse-on-the-quay-at-dusk-1440', location.href.split('#')[0]).href;
 export function footer() {
   return `
@@ -53,9 +54,9 @@ export function mountFooter(root) {
     const cs = getComputedStyle(word.parentElement), target = word.parentElement.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     word.style.fontSize = (100 * target * .995 / word.scrollWidth) + 'px';
     W = word.offsetWidth; H = word.offsetHeight;
-    word.style.setProperty('--bw', Math.round(W * 1.3) + 'px'); word.style.setProperty('--bh', Math.round(W * 1.3 / 1.5) + 'px');
+    word.style.setProperty('--bw', Math.round(W * BG) + 'px'); word.style.setProperty('--bh', Math.round(W * BG / 1.5) + 'px');
     word.style.setProperty('--wh', H + 'px');
-    letters.forEach((l) => l.style.setProperty('--lx', -l.offsetLeft + 'px'));
+    letters.forEach((l) => l.style.setProperty('--lx', -(l.offsetLeft - word.offsetLeft) + 'px'));
   };
   // fixed-underneath reveal on wide screens with room for the whole footer; normal flow everywhere else
   const decide = () => {
@@ -75,10 +76,11 @@ export function mountFooter(root) {
   const drift = (t) => {
     if (!live) return;
     const T = (t - t0);
-    const bw = W * 1.3, bh = bw / 1.5;
+    const bw = W * BG, bh = bw / 1.5;
     const k = .06; lx += (px - lx) * k; ly += (py - ly) * k;
-    const sx = -(bw - W) * (.5 + .5 * Math.sin(T / 9)) - (lx - .5) * 40;
-    const sy = -(bh - H) * (.55 + .25 * Math.sin(T / 13 + 1)) - (ly - .5) * 24;
+    // clamp so the photo always covers the whole wordmark box, whatever the pointer does
+    const sx = Math.max(W - bw, Math.min(0, -(bw - W) * (.5 + .45 * Math.sin(T / 9)) - (lx - .5) * 40));
+    const sy = Math.max(H - bh, Math.min(0, -(bh - H) * (.55 + .25 * Math.sin(T / 13 + 1)) - (ly - .5) * 24));
     const v = `${sx.toFixed(1)}|${sy.toFixed(1)}|${(lx * 100).toFixed(1)}|${(ly * 100).toFixed(1)}`;
     if (v === last) return; last = v;
     word.style.setProperty('--fx', sx.toFixed(1) + 'px'); word.style.setProperty('--fy', sy.toFixed(1) + 'px');
