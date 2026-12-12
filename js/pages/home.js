@@ -203,7 +203,7 @@ export default function home() {
       <fieldset class="fstep" style="border:0;padding:0;margin:0">
         <legend class="sr-only">Evidence</legend>
         <div class="field"><label for="tip-where">Where and when?</label><input id="tip-where" required data-msg="A place and rough date helps us check it." aria-describedby="tip-where-err"><span class="err" id="tip-where-err"></span></div>
-        <div class="field"><label for="tip-docs">Do you have documents?</label><input id="tip-docs" type="file" multiple style="border-bottom-style:dashed"></div>
+        <div class="field"><label for="tip-docs">Do you have documents?</label><input id="tip-docs" type="file" multiple style="border-style:dashed"></div>
         <div class="form-actions">${button('Next', '', 'type="button" data-next')}<button type="button" class="link" data-back>Back</button></div>
       </fieldset>
       <fieldset class="fstep" style="border:0;padding:0;margin:0">

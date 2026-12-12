@@ -48,9 +48,9 @@ ${pageHero({ title: esc(s.title), lead: esc(s.short), meta: [['From', esc(s.tier
   <div class="wrap tip-grid">
     <div class="tip-left"><h2 class="h-l" data-split data-redact>Start an<br>enquiry</h2><p class="lead" style="margin-top:24px" data-r="up">About ${esc(s.title.toLowerCase())}. We reply within two working days.</p></div>
     <form class="tip-form cform" novalidate data-r="up" style="display:grid;gap:20px">
-      <div class="field"><label for="e-name">Your name</label><input id="e-name" required autocomplete="name" aria-describedby="e-name-err"><span class="err" id="e-name-err"></span></div>
-      <div class="field"><label for="e-mail">Email</label><input id="e-mail" type="email" required autocomplete="email" aria-describedby="e-mail-err"><span class="err" id="e-mail-err"></span></div>
-      <div class="field"><label for="e-msg">What do you need?</label><textarea id="e-msg" required minlength="20" aria-describedby="e-msg-err"></textarea><span class="err" id="e-msg-err"></span></div>
+      <div class="field"><label for="e-name">Your name</label><input id="e-name" placeholder="Full name" required autocomplete="name" aria-describedby="e-name-err"><span class="err" id="e-name-err"></span></div>
+      <div class="field"><label for="e-mail">Email</label><input id="e-mail" type="email" placeholder="you@example.com" required autocomplete="email" aria-describedby="e-mail-err"><span class="err" id="e-mail-err"></span></div>
+      <div class="field"><label for="e-msg">What do you need?</label><textarea id="e-msg" placeholder="A few lines on the story or the help you want" required minlength="20" aria-describedby="e-msg-err"></textarea><span class="err" id="e-msg-err"></span></div>
       <div class="form-actions">${button('Send enquiry', '', 'type="submit"')}</div>
       <div class="form-done" role="status"><h3 class="h-m">Enquiry sent</h3><p class="lead">Thank you. Someone from the ${esc(s.title.toLowerCase())} team will reply within two working days.</p></div>
     </form>

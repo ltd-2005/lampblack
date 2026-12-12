@@ -106,17 +106,18 @@ export function lineField(canvas, { color = 'rgba(227,225,217,.22)', gap = 22, a
 }
 
 // ---------- Text reveals ----------
-// Shrink a heading just enough that its longest unbreakable word fits the box (words never split mid-word,
-// so a long word at the base size would be cut off by the line mask or run off the screen).
-function fitWords(el) {
-  const words = el.querySelectorAll('.sw');
-  if (!words.length) return;
+// Titles are sized for their heaviest weight (the resting one), so hover can only make letters narrower: the widest word always fits and nothing re-wraps.
+function fitTitle(el) {
   el.style.fontSize = '';
-  const avail = el.clientWidth;
-  let need = 0;
-  words.forEach((w) => { need = Math.max(need, w.getBoundingClientRect().width); });
-  if (avail > 0 && need > avail) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * (avail / need) * .97).toFixed(2) + 'px';
+  const box = el.clientWidth ? el : el.parentElement;
+  const avail = box.clientWidth;
+  if (!avail) return;
+  let widest = 0;
+  el.querySelectorAll('.word').forEach((w) => { widest = Math.max(widest, w.getBoundingClientRect().width); });
+  if (widest > avail * .97) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * avail * .97 / widest).toFixed(2) + 'px';
 }
+// once the reveal has played, nothing needs clipping any more: let glyphs overflow their line box freely
+function unmask(el) { el.querySelectorAll('.line-mask,.split-line').forEach((m) => { m.style.overflow = 'visible'; m.style.paddingTop = ''; }); }
 
 export function splitReveal(root) {
   root.querySelectorAll('[data-split]').forEach((el) => {
@@ -127,15 +128,15 @@ export function splitReveal(root) {
     if (env.reduced) { el.style.visibility = 'visible'; return; }
     SplitText.create(el, {
       type: kind === 'chars' || el.matches('.h-xl,.h-l,.h-m') ? 'lines,words,chars' : 'lines',
-      wordsClass: 'sw',
       charsClass: 'char',
+      wordsClass: 'word',
       mask: 'lines',
       linesClass: 'split-line',
       autoSplit: true,
       onSplit(self) {
-        fitWords(el);
         el.style.visibility = 'visible';
-        const tl = gsap.timeline({ paused: intro, delay, scrollTrigger: intro ? null : { trigger: el, start: 'top 88%', once: true } });
+        if (self.chars && self.chars.length) fitTitle(el);
+        const tl = gsap.timeline({ paused: intro, onComplete: () => unmask(el), delay, scrollTrigger: intro ? null : { trigger: el, start: 'top 88%', once: true } });
         if (kind === 'chars') {
           tl.from(self.chars, { yPercent: 115, rotate: 7, duration: 1.1, ease: 'expo.out', stagger: .028 });
         } else {
