@@ -469,11 +469,14 @@ body.menu-open .rail-menu i:last-child{transform:translateY(-4.5px) rotate(-45de
 .fstep.on{display:grid;gap:18px}
 .field{display:grid;gap:8px}
 .field label{font:700 13px/1.2 var(--ft);letter-spacing:.05em;text-transform:uppercase}
-.field input,.field textarea,.field select{width:100%;background:transparent;border:0;border-bottom:2px solid currentColor;padding:12px 0;font-size:19px;border-radius:0;outline:none;transition:border-color .3s}
-.field input:focus,.field textarea:focus{border-color:var(--steel)}
-.field textarea{min-height:120px;resize:vertical}
+.field input,.field textarea,.field select{width:100%;background:color-mix(in srgb,var(--fg) 9%,transparent);border:2px solid color-mix(in srgb,var(--fg) 55%,transparent);padding:11px 14px;font-size:18px;line-height:1.4;border-radius:var(--rad-s);outline:none;transition:border-color .2s,background-color .2s,box-shadow .2s}
+.field input::placeholder,.field textarea::placeholder,.sub-form input::placeholder{color:color-mix(in srgb,var(--fg) 72%,transparent);opacity:1}
+.field input:hover,.field textarea:hover,.field select:hover{border-color:color-mix(in srgb,var(--fg) 80%,transparent)}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--fg);background:color-mix(in srgb,var(--fg) 14%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--fg) 25%,transparent)}
+.field textarea{height:calc(3 * 1.4em + 26px);min-height:0;resize:vertical}
 .field .err{font-size:14px;color:#7a1f12;min-height:1.2em}
 .field.bad input,.field.bad textarea{border-color:#7a1f12}
+.t-ink .field.bad input,.t-soot .field.bad input,.t-steel .field.bad input,.t-moss .field.bad input,.t-ink .field.bad textarea,.t-soot .field.bad textarea,.t-steel .field.bad textarea,.t-moss .field.bad textarea{border-color:#ff9d8a}
 .choice{display:flex;gap:10px;flex-wrap:wrap}
 .choice .chip{box-shadow:inset 0 0 0 1.5px currentColor}
 .form-done{display:none;gap:16px}
@@ -487,9 +490,10 @@ body.menu-open .rail-menu i:last-child{transform:translateY(-4.5px) rotate(-45de
 
 .dispatch-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gut);align-items:end}
 .dispatch-grid .h-l{grid-column:1/span 7}
-.sub-form{grid-column:8/span 5;display:flex;gap:0;border-bottom:2px solid currentColor}
-.sub-form input{flex:1;background:transparent;border:0;padding:16px 0;font-size:20px;outline:none}
-.sub-form button{font:800 20px/1 var(--fd);text-transform:uppercase;padding:0 6px}
+.sub-form{grid-column:8/span 5;display:flex;gap:0;border:2px solid color-mix(in srgb,currentColor 55%,transparent);background:color-mix(in srgb,currentColor 9%,transparent);transition:border-color .2s,box-shadow .2s}
+.sub-form:focus-within{border-color:currentColor;box-shadow:0 0 0 3px color-mix(in srgb,currentColor 25%,transparent)}
+.sub-form input{flex:1;min-width:0;background:transparent;border:0;padding:14px 14px;font-size:20px;outline:none}
+.sub-form button{font:800 20px/1 var(--fd);text-transform:uppercase;padding:0 16px}
 .issues{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gut);margin-top:clamp(50px,8vh,100px)}
 .issue{grid-column:span 4;border-top:1px solid var(--line);padding-top:18px;display:grid;gap:10px;position:relative}
 .issue:nth-child(2){margin-top:8vh}
@@ -863,7 +867,7 @@ body.menu-open .rail-menu i:last-child{transform:translateY(-4.5px) rotate(-45de
 .ba .tag,.ph-cap,.hero-doc .rd,.chip,.btn,.sq,.svc-list .ar{border-radius:var(--rad-s)}
 .ph-cap::before{border-radius:2px}
 .ba,.acc-item,.float-prev,.nr-shard{overflow:hidden}
-.field input,.field textarea,.field select,.sub-form input{border-radius:var(--rad-s)}
+.sub-form input{border-radius:var(--rad-s)}
 .sub-form{border-radius:var(--rad-s)}
 .chart rect,.bar rect{rx:2px}
 .mq .mp-in,.scrub .pill{border-radius:999px}

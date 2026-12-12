@@ -104,9 +104,9 @@ ${pageHero({ title: 'Get in <em>touch</em>', lead: 'For tips, use the secure for
   <div class="wrap contact-grid">
     <form class="cform" novalidate data-r="up">
       <div class="field"><label>This is about</label><div class="choice">${['A tip', 'Services', 'Press', 'Jobs', 'Something else'].map((c, i) => `<button type="button" class="chip" aria-pressed="${i === 0}">${c}</button>`).join('')}</div><input type="hidden"></div>
-      <div class="field"><label for="c-name">Your name</label><input id="c-name" required autocomplete="name" aria-describedby="c-name-err"><span class="err" id="c-name-err"></span></div>
-      <div class="field"><label for="c-mail">Email</label><input id="c-mail" type="email" required autocomplete="email" aria-describedby="c-mail-err"><span class="err" id="c-mail-err"></span></div>
-      <div class="field"><label for="c-msg">Message</label><textarea id="c-msg" required minlength="20" aria-describedby="c-msg-err"></textarea><span class="err" id="c-msg-err"></span></div>
+      <div class="field"><label for="c-name">Your name</label><input id="c-name" placeholder="Full name" required autocomplete="name" aria-describedby="c-name-err"><span class="err" id="c-name-err"></span></div>
+      <div class="field"><label for="c-mail">Email</label><input id="c-mail" type="email" placeholder="you@example.com" required autocomplete="email" aria-describedby="c-mail-err"><span class="err" id="c-mail-err"></span></div>
+      <div class="field"><label for="c-msg">Message</label><textarea id="c-msg" placeholder="Write your message here" required minlength="20" aria-describedby="c-msg-err"></textarea><span class="err" id="c-msg-err"></span></div>
       <div class="form-actions">${button('Send message', '', 'type="submit"')}</div>
       <div class="form-done" role="status"><h3 class="h-m">Message sent</h3><p class="lead">A person on the desk will reply **within two working days**.</p></div>
     </form>
