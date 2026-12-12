@@ -1,7 +1,7 @@
 // Motion that answers the reader: cursor parallax, scroll parallax words, and type that stretches and thins.
 //  - [data-depth="n"]   layers drift up to n px against the pointer (separate `translate`, so other tweens keep working)
 //  - [data-ghost="w"]   a huge outlined word (.pword) behind the section slides sideways at its own speed while you scroll
-//  - .kin               headings lean and stretch with scroll speed, then settle
+//  - .kin               headings drift at a slower rate than the page as you scroll (scroll parallax, translate only)
 //  - .h-xl/.h-l/.h-m    titles: letters near the pointer thin out, like type pulled under a lens (widths locked, no shift)
 import { env } from './fx.js';
 const { gsap, ScrollTrigger } = window;
@@ -45,23 +45,38 @@ function ghosts(root) {
   return () => tws.forEach((t) => t && t.scrollTrigger && (t.scrollTrigger.kill(), t.kill()));
 }
 
+// Scroll parallax: titles sit "behind" the content, so they travel more slowly than it does (a small, scroll-linked translateY).
+// Only the separate `translate` property is written (never rotate/skew), positions are cached, and work runs in the shared rAF tick.
 function stretch(root) {
   root.querySelectorAll('.sec-head > h2, .page-hero h1.h-xl, .latest-head h2, .impact-top h2, .foot-cta h2, .svc-head h2').forEach((h) => h.classList.add('kin'));
-  const list = [...root.querySelectorAll('.kin')].map((el) => ({ el, vis: false, last: '' }));
+  const list = [...root.querySelectorAll('.kin')].map((el) => ({ el, vis: false, c: 0, h: 0, y: 0, set: NaN }));
   if (!list.length) return null;
-  const io = seen(list, '0px');
-  let v = 0, cur = 0;
-  const st = ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (s) => { v = s.getVelocity(); } });
-  return { io, st, step(k) {
-    v *= .9;
-    const target = Math.max(-1, Math.min(1, v / 3200));
-    cur += (target - cur) * k;
-    const sk = (cur * -4).toFixed(2), sy = (1 + Math.abs(cur) * .14).toFixed(3);
-    const val = `${sk}|${sy}`;
+  const io = seen(list, '20% 0px');
+  const F = .22;
+  const measure = () => {
+    const sy = scrollY;
     for (const l of list) {
-      if (!l.vis || l.last === val) continue;
-      l.last = val;
-      l.el.style.setProperty('--sk', sk + 'deg'); l.el.style.setProperty('--sy', sy);
+      const r = l.el.getBoundingClientRect();
+      l.h = r.height; l.c = r.top + sy + r.height / 2 - l.y; // document centre, minus the shift we applied
+    }
+  };
+  measure();
+  let mt = 0;
+  const remeasure = () => { clearTimeout(mt); mt = setTimeout(measure, 150); };
+  addEventListener('resize', remeasure, { passive: true });
+  ScrollTrigger.addEventListener('refresh', measure);
+  const off = () => { removeEventListener('resize', remeasure); ScrollTrigger.removeEventListener('refresh', measure); clearTimeout(mt); list.forEach((l) => { l.el.style.translate = ''; }); };
+  return { io, off, step() {
+    if (env.reduced) return;
+    const sy = scrollY, vh = innerHeight, cap = vh * .5 * F;
+    for (const l of list) {
+      if (!l.vis) continue;
+      if (l.h === 0) { measure(); }
+      const anchor = Math.min(vh / 2, l.c);              // where the title rests with no offset
+      let y = F * (anchor - (l.c - sy));
+      y = Math.max(-cap, Math.min(cap, y));
+      y = Math.round(y * 10) / 10;
+      if (y !== l.set) { l.set = y; l.y = y; l.el.style.translate = `0 ${y}px`; }
     }
   } };
 }
