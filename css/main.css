@@ -851,3 +851,21 @@ body.menu-open .rail-menu i:last-child{transform:translateY(-4.5px) rotate(-45de
 @keyframes scrIn{from{opacity:0}}
 .card:hover .scr-c,.tale-card:hover .scr-c,.member:hover .scr-c,.screened.lift .scr-c,a:focus-visible .scr-c{opacity:0}
 .ba .after .ph-cap{left:auto;right:14px;justify-content:flex-end}
+
+/* Rounded corners: nothing visible is left with a hard 90 degree corner (full-bleed backgrounds stay square). */
+:root{--rad:6px;--rad-s:4px}
+.ph,.ph-wrap,.acc-item,.loop-card,.stack-card,.map-card,.foot-card,.ba,.strip-track figure,.float-prev,.nr-shard,.gal button,.evidence,.reel-frame,.lightbox .ph,.map-wrap canvas,.map-wrap svg,.rail,.tiers,.play{border-radius:var(--rad)}
+.ph-in,.ph-in picture,.ph-in img,.ba .after,.loop-card .ph,.loop-card .veil,.loop-card .gloss,.stack-card .veil,.nr-shard .ph,.float-prev .ph,.acc-item::after,.card .card-shard,.scr-c{border-radius:inherit}
+.menu-pics .ph{border-radius:var(--rad)}
+.ba .tag,.ph-cap,.hero-doc .rd,.chip,.btn,.sq,.svc-list .ar{border-radius:var(--rad-s)}
+.ph-cap::before{border-radius:2px}
+.ba,.acc-item,.float-prev,.nr-shard{overflow:hidden}
+.field input,.field textarea,.field select,.sub-form input{border-radius:var(--rad-s)}
+.sub-form{border-radius:var(--rad-s)}
+.chart rect,.bar rect{rx:2px}
+.mq .mp-in,.scrub .pill{border-radius:999px}
+.scrub .pill .ph{border-radius:inherit}
+.play-ring{border-radius:var(--rad)}
+/* Full-bleed backgrounds stay square */
+.feature .ph,.art-hero .ph,.next .ph,.rstack .rcard .ph,.menu-pics .ph.fill{border-radius:0}
+.reel-frame .ph{border-radius:inherit}
