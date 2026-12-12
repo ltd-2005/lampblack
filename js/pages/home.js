@@ -391,22 +391,27 @@ function odoTwo(el) {
 }
 
 function newsroomScene(S) {
-  const shard = S.querySelector('.nr-shard'), phs = [...shard.querySelectorAll('.ph')], links = S.querySelectorAll('.nr-list a');
+  const shard = S.querySelector('.nr-shard'), phs = [...shard.querySelectorAll('.ph')], links = S.querySelectorAll('.nr-list a'), list = S.querySelector('.nr-list');
   if (!env.fine) return;
-  const xTo = gsap.quickTo(shard, 'x', { duration: .7, ease: 'power3' }), yTo = gsap.quickTo(shard, 'y', { duration: .7, ease: 'power3' });
-  const rTo = gsap.quickTo(shard, 'rotate', { duration: .9, ease: 'power3' });
-  let lx = 0, cur = -1;
-  const shapes = ['polygon(18% 6%,82% 0,100% 58%,70% 100%,8% 88%,0 34%)', 'polygon(0 12%,74% 0,100% 40%,88% 100%,20% 92%,6% 50%)', 'polygon(26% 0,100% 10%,92% 74%,60% 100%,0 86%,10% 30%)'];
-  S.addEventListener('pointermove', (e) => { const r = S.getBoundingClientRect(); xTo(e.clientX - r.left - shard.offsetWidth * .5); yTo(e.clientY - r.top - shard.offsetHeight * .55); rTo(Math.max(-10, Math.min(10, (e.clientX - lx) * .5))); lx = e.clientX; });
-  links.forEach((a) => a.addEventListener('pointerenter', () => {
+  // one image at a time, parked beside the names (never over them); y follows the pointer with no lag
+  gsap.set(phs, { autoAlpha: 0 });
+  const xSet = gsap.quickSetter(shard, 'x', 'px'), ySet = gsap.quickSetter(shard, 'y', 'px');
+  let cur = -1;
+  const place = (e) => {
+    const r = S.getBoundingClientRect(), l = list.getBoundingClientRect(), w = shard.offsetWidth, h = shard.offsetHeight;
+    const x = Math.max(8, l.left - r.left - w - 32);
+    const y = Math.max(0, Math.min(r.height - h, e.clientY - r.top - h * .5));
+    xSet(x); ySet(y);
+  };
+  list.addEventListener('pointermove', place);
+  links.forEach((a) => a.addEventListener('pointerenter', (e) => {
     const i = +a.dataset.i; if (i === cur) return; cur = i;
+    place(e);
     links.forEach((l) => l.classList.toggle('on', l === a));
-    gsap.to(shard, { autoAlpha: 1, duration: .3 });
-    phs.forEach((p, k) => gsap.set(p, { zIndex: k === i ? 2 : 1 }));
-    gsap.fromTo(phs[i], { clipPath: 'polygon(50% 50%,50% 50%,50% 50%,50% 50%,50% 50%,50% 50%)' }, { clipPath: shapes[i % 3], duration: .75, ease: 'expo.out' });
-    gsap.fromTo(phs[i].querySelector('.ph-in'), { scale: 1.4 }, { scale: 1, duration: 1, ease: 'expo.out' });
+    gsap.to(shard, { autoAlpha: 1, duration: .2, overwrite: true });
+    phs.forEach((p, k) => gsap.to(p, { autoAlpha: k === i ? 1 : 0, duration: .22, ease: 'power2.out', overwrite: true }));
   }));
-  S.querySelector('.nr-list').addEventListener('pointerleave', () => { cur = -1; links.forEach((l) => l.classList.remove('on')); gsap.to(shard, { autoAlpha: 0, duration: .4 }); });
+  list.addEventListener('pointerleave', () => { cur = -1; links.forEach((l) => l.classList.remove('on')); gsap.to(shard, { autoAlpha: 0, duration: .25, overwrite: true }); phs.forEach((p) => gsap.to(p, { autoAlpha: 0, duration: .25, overwrite: true })); });
 }
 
 function accScene(S) {
