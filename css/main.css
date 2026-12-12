@@ -45,6 +45,7 @@ main{display:block;outline:none;position:relative}
 .t-moss{--bg:var(--moss);--fg:var(--paper)}
 .t-mark{--bg:var(--mark);--fg:var(--ink)}
 .t-ink,.t-soot,.t-paper,.t-steel,.t-moss,.t-mark{background:var(--bg);color:var(--fg);--mute:color-mix(in srgb,var(--fg) 64%,var(--bg));--line:color-mix(in srgb,var(--fg) 20%,transparent)}
+.t-moss,.stack-card:nth-child(3){--mute:color-mix(in srgb,var(--fg) 78%,var(--bg))}
 /* Surfaces (js/texture.js bakes the tiles once): newsprint fibre, lampblack soot, ledger ruling, woven check, halftone.
    Each section's texture sits on its own composited layer under the content, so wipes and pins that repaint the
    section only repaint a flat colour, never the texture. */
@@ -371,8 +372,7 @@ body.menu-open .rail-menu i:last-child{transform:translateY(-4.5px) rotate(-45de
 
 .newsroom{overflow:hidden}
 .nr-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gut);align-items:center}
-.nr-words{grid-column:1/span 7;color:var(--ink);font-size:clamp(70px,10.4vw,196px);position:relative;z-index:1}
-.t-moss .nr-words{color:#152422}
+.nr-words{grid-column:1/span 7;color:var(--paper);font-size:clamp(70px,10.4vw,196px);position:relative;z-index:1}
 .nr-list{grid-column:8/span 5;position:relative;z-index:3;list-style:none;margin:0;padding:0}
 .nr-list li{counter-increment:n}
 .nr-list a{display:grid;grid-template-columns:2.2em 1fr auto;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);color:var(--mute);transition:color .3s,padding .45s var(--e-settle);font-size:clamp(16px,1.25vw,20px)}
