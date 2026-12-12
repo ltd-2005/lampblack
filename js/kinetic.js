@@ -2,12 +2,15 @@
 //  - [data-depth="n"]   layers drift up to n px against the pointer (separate `translate`, so other tweens keep working)
 //  - [data-ghost="w"]   a huge outlined word (.pword) behind the section slides sideways at its own speed while you scroll
 //  - .kin               headings lean and stretch with scroll speed, then settle
-//  - .page-hero h1      letters near the pointer thin out and stretch, like type pulled under a lens
+//  - .h-xl/.h-l/.h-m    titles: letters near the pointer thin out, like type pulled under a lens (widths locked, no shift)
 import { env } from './fx.js';
 const { gsap, ScrollTrigger } = window;
 
-const ptr = { x: .5, y: .5, sx: .5, sy: .5 };
-if (env.fine && !env.reduced) addEventListener('pointermove', (e) => { ptr.x = e.clientX / innerWidth; ptr.y = e.clientY / innerHeight; }, { passive: true });
+const ptr = { x: .5, y: .5, sx: .5, sy: .5, cx: -1e4, cy: -1e4 };
+if (env.fine && !env.reduced) {
+  addEventListener('pointermove', (e) => { ptr.x = e.clientX / innerWidth; ptr.y = e.clientY / innerHeight; ptr.cx = e.clientX; ptr.cy = e.clientY; }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => { ptr.cx = ptr.cy = -1e4; });
+}
 
 function seen(list, margin = '10% 0px') {
   const io = new IntersectionObserver((es) => es.forEach((e) => { const it = list.find((l) => l.el === e.target); if (it) it.vis = e.isIntersecting; }), { rootMargin: margin });
@@ -63,22 +66,40 @@ function stretch(root) {
   } };
 }
 
+// Section titles: letters near the pointer thin out (towards the light end of the weight axis), smoothly eased.
+// No layout shift: each letter's width is locked to its resting width while the pointer is near, and letters only ever get narrower.
 function lens(root) {
-  const h = root.querySelector('.page-hero h1');
-  if (!h || !env.fine || env.reduced) return null;
-  const hero = h.closest('.page-hero');
-  let chars = [], on = false, dirty = false, px = -1e4, py = -1e4;
-  const measure = () => { chars = [...h.querySelectorAll('div div, .char')].filter((c) => !c.children.length).map((el) => { const r = el.getBoundingClientRect(); return { el, x: r.left + r.width / 2, y: r.top + r.height / 2, w: 900 }; }); };
-  const enter = (e) => { on = true; measure(); px = e.clientX; py = e.clientY; dirty = true; };
-  const move = (e) => { px = e.clientX; py = e.clientY; dirty = true; };
-  const leave = () => { on = false; dirty = true; px = py = -1e4; };
-  hero.addEventListener('pointerenter', enter); hero.addEventListener('pointermove', move); hero.addEventListener('pointerleave', leave);
-  return { off() { hero.removeEventListener('pointerenter', enter); hero.removeEventListener('pointermove', move); hero.removeEventListener('pointerleave', leave); }, step() {
-    if (!dirty) return; dirty = false;
-    for (const c of chars) {
-      const d = Math.hypot(c.x - px, (c.y - py) * 1.4), f = on ? Math.max(0, 1 - d / 300) : 0;
-      const w = Math.round((900 - 640 * f * f) / 20) * 20;
-      if (w !== c.w) { c.w = w; c.el.style.fontWeight = w; c.el.style.scale = f > .01 ? `1 ${(1 + f * .12).toFixed(3)}` : ''; }
+  if (!env.fine || env.reduced) return null;
+  const heads = [...root.querySelectorAll('.h-xl[data-split],.h-l[data-split],.h-m[data-split],h1.h-xl')].map((el) => ({ el, vis: false, on: false, chars: [], r: null }));
+  if (!heads.length) return null;
+  const io = seen(heads, '0px');
+  const R = 280, BASE_MIN = 260;
+  const lock = (h) => {
+    const cs = [...h.el.querySelectorAll('.char')].filter((c) => !c.children.length);
+    const hr = h.el.getBoundingClientRect();
+    h.chars = cs.map((el) => { const r = el.getBoundingClientRect(); return { el, w: r.width, x: r.left - hr.left + r.width / 2, y: r.top - hr.top + r.height / 2, f: 0, set: -1, base: parseFloat(getComputedStyle(el).fontWeight) || 850 }; });
+    h.chars.forEach((c) => { c.el.style.width = c.w + 'px'; c.el.style.textAlign = 'center'; });
+    h.on = true;
+  };
+  const unlock = (h) => { h.chars.forEach((c) => { c.el.style.width = ''; c.el.style.textAlign = ''; c.el.style.fontWeight = ''; }); h.chars = []; h.on = false; };
+  return { io, off() { heads.forEach((h) => h.on && unlock(h)); }, step(k) {
+    const rects = heads.map((h) => (h.vis ? h.el.getBoundingClientRect() : null));
+    for (let i = 0; i < heads.length; i++) {
+      const h = heads[i], r = rects[i];
+      const near = r && ptr.cx > r.left - R && ptr.cx < r.right + R && ptr.cy > r.top - R && ptr.cy < r.bottom + R;
+      if (near && !h.on) lock(h);
+      if (!h.on) continue;
+      let busy = false;
+      for (const c of h.chars) {
+        const d = near ? Math.hypot(r.left + c.x - ptr.cx, (r.top + c.y - ptr.cy) * 1.3) : 1e9;
+        const t = Math.max(0, 1 - d / R), tf = t * t * (3 - 2 * t);
+        c.f += (tf - c.f) * k * .7;
+        if (Math.abs(tf - c.f) < .004) c.f = tf;
+        if (c.f !== tf) busy = true;
+        const w = Math.round(c.base - (c.base - BASE_MIN) * c.f * .85);
+        if (w !== c.set) { c.set = w; c.el.style.fontWeight = w; }
+      }
+      if (!near && !busy) unlock(h);
     }
   } };
 }
